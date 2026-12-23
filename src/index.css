@@ -488,10 +488,14 @@
   --bs-btn-active-bg: #4430b9;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
+  gap: 4px;
+  font-size: 14px;
+  padding: 5px 11px;
   border-radius: 999px;
   font-weight: 600;
+}
+.like-button i {
+  font-size: 15px;
 }
 .like-button[aria-pressed="true"] {
   --bs-btn-color: white;
@@ -524,7 +528,7 @@
     gap: 8px;
   }
   .tools .like-button {
-    padding: 6px 10px;
+    padding: 4px 8px;
     font-size: 13px;
   }
 }
@@ -643,6 +647,7 @@
 }
 
 .christmas-corners {
+  --character-size: clamp(88px, 10vw, 156px);
   position: fixed;
   inset: auto 12px 10px;
   display: flex;
@@ -655,20 +660,75 @@
   aspect-ratio: 1;
   object-fit: cover;
   object-position: left;
-  width: clamp(88px, 10vw, 156px);
+  width: var(--character-size);
+  transform-origin: 50% 95%;
   filter: drop-shadow(0 3px 7px #28386626);
 }
 .christmas-corners img:last-child {
   object-position: right;
 }
 @media (max-width: 1240px), (max-height: 720px) {
-  .christmas-corners img { width: 68px; }
+  .christmas-corners { --character-size: 68px; }
 }
 @media (max-width: 850px) {
   .christmas-corners { inset: auto 0 0; }
-  .christmas-corners img { width: 42px; }
+  .christmas-corners { --character-size: 42px; }
   .shell { padding-bottom: 120px; }
   .site:has(.sidebar) + div .christmas-corners {
     bottom: calc(62px + env(safe-area-inset-bottom));
   }
+}
+
+/* Hiệu ứng Giáng sinh */
+@media (prefers-reduced-motion: no-preference) {
+  .christmas-corners img:first-child {
+    animation: santa-greeting 5.4s ease-in-out infinite;
+  }
+  .christmas-corners img:last-child {
+    animation: reindeer-hop 6.2s ease-in-out 1.5s infinite;
+  }
+  .christmas-corners::before,
+  .christmas-corners::after {
+    content: "";
+    position: absolute;
+    width: calc(var(--character-size) * 0.19);
+    aspect-ratio: 1;
+    z-index: 1;
+    opacity: 0;
+  }
+  .christmas-corners::before {
+    left: calc(var(--character-size) * 0.86);
+    bottom: 72%;
+    background: radial-gradient(white, #ffbd28 50%, #ed8300);
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    animation: holiday-spark 5.4s ease-in-out infinite;
+  }
+  .christmas-corners::after {
+    right: calc(var(--character-size) * 0.51);
+    bottom: 49%;
+    border-radius: 50%;
+    background: radial-gradient(#fff4bd, #ff5136aa 35%, transparent 70%);
+    animation: nose-light 6.2s ease-in-out 1.5s infinite;
+  }
+}
+@keyframes santa-greeting {
+  0%, 36%, 100% { transform: none; }
+  7%, 22% { transform: translateY(-4%) rotate(4deg); }
+  15%, 29% { transform: rotate(-3deg); }
+}
+@keyframes holiday-spark {
+  0%, 15%, 32%, 100% { opacity: 0; transform: scale(0.2); }
+  7%, 22% { opacity: 1; transform: translateY(-45%) rotate(45deg); }
+}
+@keyframes reindeer-hop {
+  0%, 26%, 100% { transform: none; }
+  6% { transform: rotate(-4deg); animation-timing-function: ease-out; }
+  11% { transform: translateY(-10%) rotate(-2deg); animation-timing-function: ease-in; }
+  16% { transform: none; animation-timing-function: ease-out; }
+  19% { transform: translateY(-3%); animation-timing-function: ease-in; }
+  22% { transform: none; }
+}
+@keyframes nose-light {
+  0%, 28%, 40%, 56%, 100% { opacity: 0; }
+  34%, 47% { opacity: 0.95; }
 }
