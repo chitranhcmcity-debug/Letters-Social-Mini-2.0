@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+﻿import { useState, useRef } from "react";
 import { topics } from "../data/posts";
 
 const MAX_CONTENT_LENGTH = 250;
@@ -23,8 +23,8 @@ function validateForm(author, content) {
   return errors;
 }
 
-export default function CreatePostForm({ onAddPost, post, onCancel }) {
-  const [author, setAuthor] = useState(post?.author || "Trần Văn Minh Chí");
+export default function CreatePostForm({ name, onAddPost, post, onCancel }) {
+  const [author, setAuthor] = useState(post?.author || name);
   const [topic, setTopic] = useState(post?.topic || "React");
   const [content, setContent] = useState(post?.content || "");
   const [errors, setErrors] = useState({});

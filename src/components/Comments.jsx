@@ -1,10 +1,10 @@
-import { useState } from "react";
-export default function Comments({ comments, onChange }) {
+﻿import { useState } from "react";
+export default function Comments({ name, comments, onChange }) {
   const [text, setText] = useState("");
   function handleSubmit(e) {
     e.preventDefault();
     if (!text.trim()) return;
-    const comment = { id: Date.now(), text: text.trim() };
+    const comment = { id: Date.now(), author: name, text: text.trim() };
     onChange([...comments, comment], "Bạn đã bình luận");
     setText("");
   }
@@ -13,7 +13,7 @@ export default function Comments({ comments, onChange }) {
       {comments.map((comment) => (
         <div className="comment" key={comment.id}>
           <div>
-            <b>Trần Văn Minh Chí</b>
+            <b>{comment.author || name}</b>
             <div>{comment.text}</div>
           </div>
           <button

@@ -107,6 +107,10 @@
   margin: 0 0 32px 12px;
   font-weight: 750;
 }
+.site[data-bs-theme="dark"] .brand img {
+  box-shadow: 0 0 0 1px #63ceff99, 0 0 10px #36bcff88, 0 0 24px #407aff66;
+  filter: brightness(1.2);
+}
 .brand img {
   width: 40px;
   height: 40px;
@@ -480,6 +484,7 @@
   }
 }
 .like-button {
+  position: relative;
   --bs-btn-color: #254cca;
   --bs-btn-bg: #edf2ff;
   --bs-btn-hover-color: #5030be;
@@ -490,7 +495,7 @@
   align-items: center;
   gap: 4px;
   font-size: 14px;
-  padding: 5px 11px;
+  padding: 3px 8px;
   border-radius: 999px;
   font-weight: 600;
 }
@@ -528,7 +533,7 @@
     gap: 8px;
   }
   .tools .like-button {
-    padding: 4px 8px;
+    padding: 3px 6px;
     font-size: 13px;
   }
 }
@@ -639,7 +644,7 @@
   to { transform: translate(0, calc(100vh + 48px)) rotate(250deg); }
 }
 @media (max-width: 600px) {
-  .snowfall span:nth-child(n + 21) { display: none; }
+  .snowfall span:nth-child(n + 31) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .snowfall { display: none; }
@@ -673,7 +678,7 @@
 @media (max-width: 850px) {
   .christmas-corners { inset: auto 0 0; }
   .christmas-corners { --character-size: 42px; }
-  .shell { padding-bottom: 120px; }
+  .shell { padding-bottom: 0; }
   .site:has(.sidebar) + div .christmas-corners {
     bottom: calc(62px + env(safe-area-inset-bottom));
   }
@@ -731,4 +736,137 @@
 @keyframes nose-light {
   0%, 28%, 40%, 56%, 100% { opacity: 0; }
   34%, 47% { opacity: 0.95; }
+}
+
+.tools .like-button .flying-reaction {
+  position: absolute;
+  display: block;
+  left: 50%;
+  bottom: 50%;
+  z-index: 2;
+  pointer-events: none;
+  line-height: 1;
+  opacity: 0;
+  filter: drop-shadow(0 2px 3px #15204a26);
+  animation: reaction-rise 950ms ease-out;
+}
+@keyframes reaction-rise {
+  0% { opacity: 0; transform: translateX(-50%) scale(.35); }
+  14% { opacity: 1; }
+  35% { transform: translate(calc(var(--x) * .55 - 50%), calc(var(--y) * .5)) rotate(var(--tilt)) scale(1.1); }
+  65% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--x) - 50%), var(--y)) rotate(var(--tilt)) scale(.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tools .like-button .flying-reaction { display: none; }
+}
+.winter-landscape {
+  position: relative;
+  overflow: hidden;
+  height: clamp(160px, 22vw, 340px);
+  background: url("/images/snow-hills.png") center bottom / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.winter-trail {
+  position: absolute;
+  bottom: 9%;
+  left: 50%;
+  width: min(44vw, clamp(140px, 23vw, 360px));
+  transform: translateX(-50%);
+}
+.winter-trail > svg {
+  display: block;
+  width: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .winter-trail { animation: cross-hills 17s linear infinite; }
+  .winter-trail > svg { animation: turn-around 17s linear infinite; }
+  @keyframes cross-hills {
+    0% { left: 18%; }
+    47%, 50% { left: 85%; }
+    97%, 100% { left: 18%; }
+  }
+  @keyframes turn-around {
+    0%, 47%, 100% { transform: scaleX(1); }
+    50%, 97% { transform: scaleX(-1); }
+  }
+}
+@media (max-width: 850px) {
+  .winter-landscape { margin-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .winter-trail, .winter-trail > svg { animation-duration: 10s; }
+  @keyframes cross-hills {
+    0%, 100% { left: 24%; }
+    47%, 50% { left: 76%; }
+    97% { left: 24%; }
+  }
+}
+@supports (animation-timeline: view()) {
+  .site:has(.winter-landscape) + div .christmas-corners {
+    animation: hide-corners linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc(100% - 200px) calc(100% - 110px);
+  }
+  @keyframes hide-corners {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+}
+.winter-trail .far { filter: brightness(.72); }
+@media (prefers-reduced-motion: no-preference) {
+  .winter-trail .stride {
+    transform-box: fill-box;
+    transform-origin: 45% 12%;
+    animation: winter-step .32s ease-in-out infinite alternate;
+  }
+  .winter-trail .far { animation-delay: -.32s; }
+  .deer-run, .santa-run { animation: winter-bounce .32s ease-in-out infinite; }
+  .santa-run { animation-delay: -.1s; }
+  .santa-run .stride { animation-delay: -.1s; }
+  .santa-run .far { animation-delay: -.42s; }
+}
+@keyframes winter-step {
+  from { transform: rotate(-34deg); }
+  to { transform: rotate(34deg); }
+}
+@keyframes winter-bounce {
+  0%, 100% { transform: translateY(-4px); }
+  50% { transform: translateY(1px); }
+}
+.reaction-picker {
+  position: relative;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.reaction-popover {
+  position: absolute;
+  z-index: 5;
+  bottom: 100%;
+  left: 0;
+  padding-bottom: 8px;
+}
+.reaction-list {
+  display: flex;
+  padding: 5px;
+  gap: 2px;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  background: var(--paper);
+  box-shadow: 0 6px 22px #17295330;
+}
+.site .reaction-list button {
+  width: clamp(36px, 12vw, 44px);
+  height: clamp(36px, 12vw, 44px);
+  border-radius: 50%;
+  font-size: 25px;
+  line-height: 1;
+}
+.site .reaction-list button[aria-pressed="true"] {
+  background: var(--soft);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reaction-list button { transition: transform .15s ease; }
+  .reaction-list button:is(:hover, :focus-visible) {
+    transform: translateY(-4px) scale(1.18);
+  }
 }

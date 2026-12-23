@@ -1,4 +1,12 @@
-export default function Header({ query, onSearch, searchable, dark, onTheme, onLogout }) {
+﻿export default function Header({
+  name,
+  query,
+  onSearch,
+  searchable,
+  dark,
+  onTheme,
+  onLogout,
+}) {
   return (
     <header className="topbar">
       {searchable && (
@@ -25,14 +33,21 @@ export default function Header({ query, onSearch, searchable, dark, onTheme, onL
         />
       </button>
       <a href="#profile">
-        <strong>Trần Văn Minh Chí</strong>
+        <strong className="text-truncate" style={{ maxWidth: "160px" }}>
+          {name}
+        </strong>
         <img
           className="avatar"
           src={import.meta.env.BASE_URL + "images/profile.svg"}
-          alt="Ảnh đại diện Trần Văn Minh Chí"
+          alt={"Ảnh đại diện " + name}
         />
       </a>
-      <button className="logout" onClick={onLogout} aria-label="Đăng xuất" title="Đăng xuất">
+      <button
+        className="logout"
+        onClick={onLogout}
+        aria-label="Đăng xuất"
+        title="Đăng xuất"
+      >
         <i className="bi bi-box-arrow-right" aria-hidden="true" />
         <span>Đăng xuất</span>
       </button>

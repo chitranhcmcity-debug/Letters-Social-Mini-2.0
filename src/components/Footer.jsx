@@ -1,5 +1,5 @@
 ﻿import { useRef, useState } from "react";
-export default function Footer() {
+export default function Footer({ prefix }) {
   const feedbackRef = useRef(null);
   const [notice, setNotice] = useState("");
   function handleFeedbackSubmit(e) {
@@ -10,9 +10,9 @@ export default function Footer() {
       return;
     }
     try {
-      const list = JSON.parse(localStorage.getItem("letters.feedback")) || [];
+      const list = JSON.parse(localStorage.getItem(prefix + "feedback")) || [];
       localStorage.setItem(
-        "letters.feedback",
+        prefix + "feedback",
         JSON.stringify([...list, feedback]),
       );
       setNotice("Đã lưu góp ý trên thiết bị này: " + feedback);

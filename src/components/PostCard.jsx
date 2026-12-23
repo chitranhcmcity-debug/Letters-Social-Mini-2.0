@@ -1,8 +1,22 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Comments from "./Comments";
 import CreatePostForm from "./CreatePostForm";
 
 const reactions = ["Thích", "❤️ Yêu thích", "😆 Haha", "😮 Wow", "😢 Buồn"];
+function reactionIcon(reaction) {
+  return reaction === "Thích" ? "👍" : reaction.split(" ")[0];
+}
+
+// Mỗi cặp là khoảng bay ngang và độ cao của một biểu tượng.
+const paths = [
+  [-56, 76],
+  [48, 100],
+  [-22, 131],
+  [15, 85],
+  [72, 67],
+  [-38, 101],
+  [27, 140],
+];
 function timeAgo(date, now) {
   const minutes = Math.floor((now - date) / 60000);
   if (minutes < 1) return "Vừa xong";
@@ -11,7 +25,14 @@ function timeAgo(date, now) {
   return new Date(date).toLocaleDateString("vi-VN");
 }
 
-export default function PostCard({ post, now, onUpdate, onDelete, onTag }) {
+export default function PostCard({
+  name,
+  post,
+  now,
+  onUpdate,
+  onDelete,
+  onTag,
+}) {
   const [expanded, setExpanded] = useState(false);
   const [showComments, setShowComments] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -23,9 +44,41 @@ export default function PostCard({ post, now, onUpdate, onDelete, onTag }) {
   const content =
     expanded || !isLongPost ? post.content : post.content.slice(0, 120) + "...";
 
+  const [burst, setBurst] = useState(null);
+
+  const pressTimer = useRef(null);
+  const longPress = useRef(false);
+
+  function stopPress() {
+    clearTimeout(pressTimer.current);
+  }
+  const closeTimer = useRef(null);
+  useEffect(
+    () => () => {
+      stopPress();
+      clearTimeout(closeTimer.current);
+    },
+    [],
+  );
+
+  function startPress(e) {
+    longPress.current = false;
+    if (e.pointerType !== "touch") return;
+    e.currentTarget.focus({ preventScroll: true });
+    pressTimer.current = setTimeout(() => {
+      longPress.current = true;
+      setShowReactions(true);
+    }, 400);
+  }
+
   function handleLike(reaction) {
     // Đổi từ cảm xúc này sang cảm xúc khác không tăng tổng lượt thích.
     const liked = !!reaction;
+    setBurst(
+      liked && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? { id: Date.now(), icon: reactionIcon(reaction) }
+        : null,
+    );
     let likes = post.likes;
     if (liked && !post.liked) likes++;
     if (!liked && post.liked) likes--;
@@ -103,6 +156,7 @@ export default function PostCard({ post, now, onUpdate, onDelete, onTag }) {
       )}
       {editing ? (
         <CreatePostForm
+          name={name}
           post={post}
           onAddPost={saveEdit}
           onCancel={() => setEditing(false)}
@@ -137,45 +191,121 @@ export default function PostCard({ post, now, onUpdate, onDelete, onTag }) {
           )}
         </>
       )}
-      {showReactions && (
-        <div className="actions">
-          {reactions.map((item) => (
-            <button
-              key={item}
-              aria-pressed={post.reaction === item}
-              onClick={() => handleLike(item === post.reaction ? "" : item)}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-      )}
       <div className="tools">
-        <button
-          className="btn like-button"
-          aria-pressed={post.liked}
-          onClick={() => handleLike(post.liked ? "" : "Thích")}
+        <div
+          className="reaction-picker"
+          onPointerEnter={(e) => {
+            clearTimeout(closeTimer.current);
+            if (e.pointerType === "mouse") setShowReactions(true);
+          }}
+          onPointerLeave={(e) => {
+            if (e.pointerType === "mouse") {
+              closeTimer.current = setTimeout(
+                () => setShowReactions(false),
+                300,
+              );
+            }
+          }}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget))
+              setShowReactions(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              setShowReactions(false);
+              e.currentTarget.querySelector(".like-button").focus();
+            }
+          }}
         >
-          {(!post.reaction || post.reaction === "Thích") && (
-            <i
-              aria-hidden="true"
-              className={post.liked ? "bi bi-heart-fill" : "bi bi-heart"}
-            />
+          <button
+            className="btn like-button"
+            aria-pressed={post.liked}
+            aria-expanded={showReactions}
+            aria-description="Rê chuột, nhấn giữ hoặc nhấn phím mũi tên lên để chọn cảm xúc"
+            onPointerDown={startPress}
+            onPointerUp={stopPress}
+            onPointerCancel={stopPress}
+            onContextMenu={(e) => e.preventDefault()}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowUp") {
+                e.preventDefault();
+                setShowReactions(true);
+              }
+            }}
+            onClick={(e) => {
+              if (longPress.current && e.detail > 0) return;
+              handleLike(post.liked ? "" : "Thích");
+            }}
+          >
+            {burst &&
+              paths.map(([x, y], index) => (
+                <span
+                  key={burst.id + "-" + index}
+                  aria-hidden="true"
+                  className="flying-reaction"
+                  style={{
+                    "--x": x + "px",
+                    "--y": -y + "px",
+                    "--tilt": x / 3 + "deg",
+                    animationDelay: index * 45 + "ms",
+                    fontSize: 17 + (index % 3) * 4 + "px",
+                  }}
+                  onAnimationEnd={() => {
+                    if (index === paths.length - 1) setBurst(null);
+                  }}
+                >
+                  {burst.icon}
+                </span>
+              ))}
+            {(!post.reaction || post.reaction === "Thích") && (
+              <i
+                aria-hidden="true"
+                className={
+                  post.liked
+                    ? "bi bi-hand-thumbs-up-fill"
+                    : "bi bi-hand-thumbs-up"
+                }
+              />
+            )}
+            {post.liked
+              ? post.reaction === "Thích"
+                ? "Đã thích"
+                : post.reaction
+              : "Thích"}{" "}
+            ({post.likes})
+          </button>
+          {showReactions && (
+            <div className="reaction-popover">
+              <div
+                className="reaction-list"
+                role="group"
+                aria-label="Chọn cảm xúc"
+              >
+                {reactions.map((item) => {
+                  const icon = reactionIcon(item);
+                  const label =
+                    item === "Thích"
+                      ? item
+                      : item.split(" ").slice(1).join(" ");
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      title={label}
+                      aria-label={label}
+                      aria-pressed={post.reaction === item}
+                      onClick={() =>
+                        handleLike(item === post.reaction ? "" : item)
+                      }
+                    >
+                      {icon}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           )}
-          {post.liked
-            ? post.reaction === "Thích"
-              ? "Đã thích"
-              : post.reaction
-            : "Thích"}{" "}
-          ({post.likes})
-        </button>
-        <button
-          aria-label="Cảm xúc"
-          aria-expanded={showReactions}
-          onClick={() => setShowReactions(!showReactions)}
-        >
-          <i aria-hidden="true" className="bi bi-emoji-smile" />
-        </button>
+        </div>
         <button
           aria-label="Bình luận"
           aria-expanded={showComments}
@@ -207,6 +337,7 @@ export default function PostCard({ post, now, onUpdate, onDelete, onTag }) {
       {notice && <small role="status">{notice}</small>}
       {showComments && (
         <Comments
+          name={name}
           comments={comments}
           onChange={(items, message) =>
             onUpdate(post.id, { comments: items }, message)

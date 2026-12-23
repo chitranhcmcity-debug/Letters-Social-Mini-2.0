@@ -1,5 +1,5 @@
 // Hạt lớn ở gần hơn nên rơi nhanh và rõ hơn.
-const flakes = Array.from({ length: 48 }, () => {
+const flakes = Array.from({ length: 72 }, () => {
   const depth = Math.random();
   return {
     left: Math.random() * 100 + "%",

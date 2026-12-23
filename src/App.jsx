@@ -6,6 +6,8 @@ import NewsFeed from "./components/NewsFeed";
 import Footer from "./components/Footer";
 import CreatePostForm from "./components/CreatePostForm";
 import { initialPosts, topics } from "./data/posts";
+import { findUser } from "./accounts";
+import WinterTeam from "./components/WinterTeam";
 import Login from "./components/Login";
 const titles = {
   home: "Bảng tin",
@@ -27,14 +29,19 @@ function readList(key, fallback) {
     return fallback;
   }
 }
-function SocialPage({ onLogout }) {
+function SocialPage({ user, onLogout }) {
+  // Giữ dữ liệu cũ của tài khoản mẫu.
+  const prefix =
+    user.username === "minhchi"
+      ? "letters."
+      : "letters.data." + user.username + ".";
   const [posts, setPosts] = useState(() =>
-    readList("letters.posts", initialPosts),
+    readList(prefix + "posts", initialPosts),
   );
-  const [alerts, setAlerts] = useState(() => readList("letters.alerts", []));
+  const [alerts, setAlerts] = useState(() => readList(prefix + "alerts", []));
   const [dark, setDark] = useState(() => {
     try {
-      return localStorage.getItem("letters.theme") === "dark";
+      return localStorage.getItem(prefix + "theme") === "dark";
     } catch {
       return false;
     }
@@ -53,9 +60,9 @@ function SocialPage({ onLogout }) {
   }, [posts.length]);
   useEffect(() => {
     try {
-      localStorage.setItem("letters.posts", JSON.stringify(posts));
-      localStorage.setItem("letters.alerts", JSON.stringify(alerts));
-      localStorage.setItem("letters.theme", dark ? "dark" : "light");
+      localStorage.setItem(prefix + "posts", JSON.stringify(posts));
+      localStorage.setItem(prefix + "alerts", JSON.stringify(alerts));
+      localStorage.setItem(prefix + "theme", dark ? "dark" : "light");
       setStorageError(false);
     } catch {
       setStorageError(true);
@@ -169,7 +176,9 @@ function SocialPage({ onLogout }) {
           onReset={resetView}
         />
         <main className="page">
-          <Header onLogout={onLogout}
+          <Header
+            name={user.name}
+            onLogout={onLogout}
             query={query}
             onSearch={setQuery}
             searchable={feedPage && !detail}
@@ -205,12 +214,13 @@ function SocialPage({ onLogout }) {
                 alt=""
               />
               <div>
-                <h1>Trần Văn Minh Chí</h1>Ứng dụng Web · {pagePosts.length} bài
-                viết
+                <h1>{user.name}</h1>Ứng dụng Web · {pagePosts.length} bài viết
               </div>
             </section>
           )}
-          {showForm && <CreatePostForm onAddPost={handleAddPost} />}
+          {showForm && (
+            <CreatePostForm name={user.name} onAddPost={handleAddPost} />
+          )}
           {page === "settings" && (
             <section className="panel">
               <h2>Cài đặt</h2>
@@ -274,8 +284,17 @@ function SocialPage({ onLogout }) {
                   aria-expanded={showAllAlerts}
                   onClick={() => setShowAllAlerts(!showAllAlerts)}
                 >
-                  {showAllAlerts ? "Thu gọn" : "Xem thêm (" + (alerts.length - alertLimit) + ")"}
-                  <i aria-hidden="true" className={showAllAlerts ? "bi bi-chevron-up ms-2" : "bi bi-chevron-down ms-2"} />
+                  {showAllAlerts
+                    ? "Thu gọn"
+                    : "Xem thêm (" + (alerts.length - alertLimit) + ")"}
+                  <i
+                    aria-hidden="true"
+                    className={
+                      showAllAlerts
+                        ? "bi bi-chevron-up ms-2"
+                        : "bi bi-chevron-down ms-2"
+                    }
+                  />
                 </button>
               )}
             </section>
@@ -332,6 +351,7 @@ function SocialPage({ onLogout }) {
                     </div>
                   )}
                   <NewsFeed
+                    name={user.name}
                     posts={filteredPosts}
                     page={page}
                     hasFilters={hasFilters}
@@ -344,7 +364,7 @@ function SocialPage({ onLogout }) {
               )}
             </>
           )}
-          <Footer />
+          <Footer prefix={prefix} />
         </main>
         <aside className="rail">
           <section className="panel">
@@ -381,26 +401,31 @@ function SocialPage({ onLogout }) {
           </section>
         </aside>
       </div>
+      <div className="winter-landscape" aria-hidden="true">
+        <div className="winter-trail">
+          <WinterTeam />
+        </div>
+      </div>
     </div>
   );
 }
 
 export default function App() {
-  const [loggedIn, setLoggedIn] = useState(() => {
+  const [user, setUser] = useState(() => {
     try {
-      return sessionStorage.getItem("letters.session") === "minhchi";
+      return findUser(sessionStorage.getItem("letters.session"));
     } catch {
       return false;
     }
   });
 
-  function handleLogin() {
+  function handleLogin(username) {
     try {
-      sessionStorage.setItem("letters.session", "minhchi");
+      sessionStorage.setItem("letters.session", username);
     } catch {
       // Nếu trình duyệt chặn lưu trữ, phiên chỉ tồn tại đến khi tải lại.
     }
-    setLoggedIn(true);
+    setUser(findUser(username));
   }
 
   function handleLogout() {
@@ -411,9 +436,9 @@ export default function App() {
     }
     location.hash = "home";
     window.scrollTo(0, 0);
-    setLoggedIn(false);
+    setUser(null);
   }
 
-  if (!loggedIn) return <Login onLogin={handleLogin} />;
-  return <SocialPage onLogout={handleLogout} />;
+  if (!user) return <Login onLogin={handleLogin} />;
+  return <SocialPage user={user} onLogout={handleLogout} />;
 }

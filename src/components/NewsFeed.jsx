@@ -1,6 +1,7 @@
 ﻿import { useEffect } from "react";
 import PostCard from "./PostCard";
 export default function NewsFeed({
+  name,
   posts,
   page,
   hasFilters,
@@ -26,6 +27,7 @@ export default function NewsFeed({
     <section>
       {posts.map((post) => (
         <PostCard
+          name={name}
           key={post.id}
           post={post}
           now={now}
