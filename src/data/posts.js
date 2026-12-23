@@ -1,7 +1,56 @@
+﻿export const topics = [
+  "React",
+  "JavaScript",
+  "UI/UX",
+  "Chia sẻ học tập",
+  "Học tập",
+  "Công nghệ",
+  "Chia sẻ",
+];
 export const initialPosts = [
- {id:1,author:'Nguyễn Minh Anh',time:'08:30',content:'Hôm nay bắt đầu học React!',likes:4},
- {id:2,author:'Trần Quốc Bảo',time:'09:15',content:'Mình vừa tạo Component đầu tiên.',likes:7},
- {id:3,author:'Lê Hoài Nam',time:'10:00',content:'Props giúp tái sử dụng giao diện.',likes:2},
- {id:4,author:'Phạm Thu Hà',time:'11:20',content:'State thay đổi, giao diện cập nhật.',likes:9},
- {id:5,author:'Võ Gia Huy',time:'13:45',content:'Cùng xây dựng Letters Social Mini!',likes:3}
-].map(post => ({...post, avatar:`${import.meta.env.BASE_URL}images/avatar${post.id}.jpg`,image:`${import.meta.env.BASE_URL}images/post${post.id}.jpg`}));
+  {
+    id: 1,
+    topic: "Học tập",
+    author: "Nguyễn Minh Anh",
+    time: "08:30",
+    content: "Hôm nay bắt đầu học React!",
+    likes: 4,
+  },
+  {
+    id: 2,
+    topic: "Công nghệ",
+    author: "Trần Quốc Bảo",
+    time: "09:15",
+    content: "Mình vừa tạo Component đầu tiên.",
+    likes: 7,
+  },
+  {
+    id: 3,
+    topic: "React",
+    author: "Lê Hoài Nam",
+    time: "10:00",
+    content: "Props giúp tái sử dụng giao diện.",
+    likes: 2,
+  },
+  {
+    id: 4,
+    topic: "Chia sẻ",
+    author: "Phạm Thu Hà",
+    time: "11:20",
+    content: "State thay đổi, giao diện cập nhật.",
+    likes: 9,
+  },
+  {
+    id: 5,
+    topic: "Chia sẻ học tập",
+    author: "Võ Gia Huy",
+    time: "13:45",
+    content: "Cùng xây dựng Letters Social Mini!",
+    likes: 3,
+  },
+].map((post) => ({
+  ...post,
+  liked: false,
+  avatar: `${import.meta.env.BASE_URL}images/avatar${post.id}.jpg`,
+  image: `${import.meta.env.BASE_URL}images/post${post.id}.jpg`,
+}));

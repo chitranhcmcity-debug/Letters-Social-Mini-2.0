@@ -1,1 +1,32 @@
-export default function Sidebar(){return <aside className="sidebar"><div className="brand"><span className="logo">L</span><strong>Letters Social</strong></div><nav aria-label="Điều hướng"><div className="navitem active">⌂ <span>Trang chủ</span></div>{[['◎','Khám phá'],['♧','Thông báo'],['♙','Cá nhân'],['⚙','Cài đặt']].map(([icon,label])=><div key={label} className="navitem muted" title="Chưa triển khai trong Buổi 5">{icon} <span>{label}</span></div>)}</nav></aside>}
+const icons = {
+  home: "house-door",
+  explore: "compass",
+  saved: "bookmark",
+  profile: "person",
+  alerts: "bell",
+  settings: "gear",
+};
+export default function Sidebar({ page, titles, unread, onReset }) {
+  return (
+    <aside className="sidebar">
+      <a className="brand" href="#home" onClick={onReset}>
+        <img src={import.meta.env.BASE_URL + "images/logo.png"} alt="" /> Letters
+      </a>
+      <nav aria-label="Điều hướng">
+        {Object.keys(titles).map((key) => (
+          <a
+            key={key}
+            href={"#" + key}
+            aria-label={titles[key]}
+            aria-current={page === key ? "page" : undefined}
+            onClick={onReset}
+          >
+            <i aria-hidden="true" className={"bi bi-" + icons[key]} />
+            <span>{titles[key]}</span>
+            {key === "alerts" && unread > 0 && <b>{unread}</b>}
+          </a>
+        ))}
+      </nav>
+    </aside>
+  );
+}

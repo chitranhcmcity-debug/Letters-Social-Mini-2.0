@@ -1,16 +1,419 @@
-import {useState,useEffect} from 'react';
-import Header from './components/Header';
-import Sidebar from './components/Sidebar';
-import NewsFeed from './components/NewsFeed';
-import Footer from './components/Footer';
-import {initialPosts} from './data/posts';
-export default function App(){
- const [posts,setPosts]=useState(initialPosts);
- const [showFeed,setShowFeed]=useState(true);
- const [query,setQuery]=useState('');
- console.log('Render App');
- function handleLike(id){setPosts(prev=>prev.map(post=>post.id===id?{...post,likes:post.likes+1}:post));}
- useEffect(()=>{document.title=`Letters Social - ${posts.length} bài viết`;},[posts.length]);
- const visiblePosts=posts.filter(p=>`${p.author} ${p.content}`.toLocaleLowerCase('vi').includes(query.trim().toLocaleLowerCase('vi')));
- return <div className="shell"><Sidebar/><main className="page"><Header query={query} onSearch={setQuery}/><button className="btn btn-primary mt-3" onClick={()=>setShowFeed(prev=>!prev)}>{showFeed?'Ẩn bảng tin':'Hiện bảng tin'}</button>{showFeed&&<NewsFeed posts={visiblePosts} onLike={handleLike}/>}<Footer/></main></div>;
+import { useState, useEffect } from "react";
+import "bootstrap-icons/font/bootstrap-icons.css";
+import Header from "./components/Header";
+import Sidebar from "./components/Sidebar";
+import NewsFeed from "./components/NewsFeed";
+import Footer from "./components/Footer";
+import CreatePostForm from "./components/CreatePostForm";
+import { initialPosts, topics } from "./data/posts";
+import Login from "./components/Login";
+const titles = {
+  home: "Bảng tin",
+  explore: "Khám phá",
+  saved: "Đã lưu",
+  profile: "Cá nhân",
+  alerts: "Thông báo",
+  settings: "Cài đặt",
+};
+function readPage() {
+  return location.hash.slice(1) || "home";
+}
+
+function readList(key, fallback) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(data) ? data : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function SocialPage({ onLogout }) {
+  const [posts, setPosts] = useState(() =>
+    readList("letters.posts", initialPosts),
+  );
+  const [alerts, setAlerts] = useState(() => readList("letters.alerts", []));
+  const [dark, setDark] = useState(() => {
+    try {
+      return localStorage.getItem("letters.theme") === "dark";
+    } catch {
+      return false;
+    }
+  });
+  const [storageError, setStorageError] = useState(false);
+  const [page, setPage] = useState(readPage);
+  const [showFeed, setShowFeed] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [query, setQuery] = useState("");
+  const [selectedTopic, setSelectedTopic] = useState("Tất cả");
+  const [likedOnly, setLikedOnly] = useState(false);
+  const [now, setNow] = useState(Date.now);
+
+  useEffect(() => {
+    document.title = "Letters Social - " + posts.length + " bài viết";
+  }, [posts.length]);
+  useEffect(() => {
+    try {
+      localStorage.setItem("letters.posts", JSON.stringify(posts));
+      localStorage.setItem("letters.alerts", JSON.stringify(alerts));
+      localStorage.setItem("letters.theme", dark ? "dark" : "light");
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }, [posts, alerts, dark]);
+
+  function clearFilters() {
+    setQuery("");
+    setSelectedTopic("Tất cả");
+    setLikedOnly(false);
+  }
+  function resetView() {
+    clearFilters();
+    setShowAllAlerts(false);
+    setShowFeed(true);
+    setShowForm(false);
+    window.scrollTo(0, 0);
+  }
+  useEffect(() => {
+    function changePage() {
+      setPage(readPage());
+      resetView();
+    }
+    window.addEventListener("hashchange", changePage);
+    const timer = setInterval(() => setNow(Date.now()), 60000);
+    return () => {
+      window.removeEventListener("hashchange", changePage);
+      clearInterval(timer);
+    };
+  }, []);
+
+  function notify(text, id) {
+    setAlerts((list) =>
+      [{ text, id, read: false, time: Date.now() }, ...list].slice(0, 30),
+    );
+  }
+  function handleAddPost(data) {
+    const newPost = {
+      ...data,
+      id: Date.now(),
+      mine: true,
+      avatar: import.meta.env.BASE_URL + "images/profile.svg",
+      likes: 0,
+      liked: false,
+      comments: [],
+    };
+    setPosts((current) => [newPost, ...current]);
+    notify("Bạn đã đăng một bài viết mới", newPost.id);
+    location.hash = "home";
+    resetView();
+  }
+  // Chỉ thay các thuộc tính cần sửa trên bài có id tương ứng.
+  function updatePost(id, changes, message) {
+    setPosts((current) =>
+      current.map((post) => (post.id === id ? { ...post, ...changes } : post)),
+    );
+    if (message) notify(message, id);
+  }
+  function handleDelete(id) {
+    if (window.confirm("Xóa bài viết này?")) {
+      setPosts((current) =>
+        current.filter((post) => post.id !== id || !post.mine),
+      );
+      setAlerts((list) => list.filter((item) => item.id !== id));
+      if (page.startsWith("post-")) location.hash = "home";
+    }
+  }
+
+  function filterHome(tag, topic) {
+    if (page !== "home") {
+      history.pushState(null, "", "#home");
+      setPage("home");
+    }
+    resetView();
+    setQuery(tag);
+    setSelectedTopic(topic);
+  }
+  const [showAllAlerts, setShowAllAlerts] = useState(false);
+  const alertLimit = 5;
+  const visibleAlerts = showAllAlerts ? alerts : alerts.slice(0, alertLimit);
+  const unread = alerts.filter((item) => !item.read).length;
+  const keyword = query.trim().toLowerCase();
+  const hasFilters = keyword !== "" || selectedTopic !== "Tất cả" || likedOnly;
+  const detail = page.startsWith("post-");
+  const feedPage = page !== "settings" && page !== "alerts";
+  const pagePosts = posts.filter((post) => {
+    if (detail) return page === "post-" + post.id;
+    if (page === "saved") return post.saved;
+    if (page === "profile") return post.mine;
+    return true;
+  });
+  const filteredPosts = pagePosts.filter((post) => {
+    const matchesSearch = (post.author + " " + post.content)
+      .toLowerCase()
+      .includes(keyword);
+    const matchesTopic =
+      selectedTopic === "Tất cả" || post.topic === selectedTopic;
+    return matchesSearch && matchesTopic && (!likedOnly || post.liked);
+  });
+  // filter đã tạo mảng mới nên sort không thay đổi state posts.
+  if (page === "explore") filteredPosts.sort((a, b) => b.likes - a.likes);
+  else filteredPosts.sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
+
+  return (
+    <div className="site" data-bs-theme={dark ? "dark" : "light"}>
+      <div className="shell">
+        <Sidebar
+          page={page}
+          titles={titles}
+          unread={unread}
+          onReset={resetView}
+        />
+        <main className="page">
+          <Header onLogout={onLogout}
+            query={query}
+            onSearch={setQuery}
+            searchable={feedPage && !detail}
+            dark={dark}
+            onTheme={() => setDark(!dark)}
+          />
+          {storageError && (
+            <p className="alert alert-warning" role="alert">
+              Không thể lưu thay đổi. Hãy giảm dung lượng ảnh trước khi tải lại
+              trang.
+            </p>
+          )}
+          {page === "home" && (
+            <section className="hero">
+              <div>
+                <small>LỚP ỨNG DỤNG WEB</small>
+                <h1>Letters Social Mini</h1>
+              </div>
+              <button
+                aria-expanded={showForm}
+                onClick={() => setShowForm(!showForm)}
+              >
+                <i aria-hidden="true" className="bi bi-pencil-square" />{" "}
+                {showForm ? "Đóng biểu mẫu" : "Tạo bài viết"}
+              </button>
+            </section>
+          )}
+          {page === "profile" && (
+            <section className="hero cover">
+              <img
+                className="avatar"
+                src={import.meta.env.BASE_URL + "images/profile.svg"}
+                alt=""
+              />
+              <div>
+                <h1>Trần Văn Minh Chí</h1>Ứng dụng Web · {pagePosts.length} bài
+                viết
+              </div>
+            </section>
+          )}
+          {showForm && <CreatePostForm onAddPost={handleAddPost} />}
+          {page === "settings" && (
+            <section className="panel">
+              <h2>Cài đặt</h2>
+              <label className="form-switch">
+                <input
+                  className="form-check-input me-2"
+                  type="checkbox"
+                  checked={dark}
+                  onChange={() => setDark(!dark)}
+                />
+                Giao diện tối
+              </label>
+              <p className="mt-3 mb-0 text-secondary">
+                Bài viết, góp ý và hoạt động chỉ lưu trên trình duyệt này.
+              </p>
+            </section>
+          )}
+          {page === "alerts" && (
+            <section className="panel">
+              <h2>Thông báo</h2>
+              {alerts.length === 0 ? (
+                <p>Chưa có hoạt động nào trên thiết bị này.</p>
+              ) : (
+                <button
+                  className="link"
+                  disabled={!unread}
+                  onClick={() =>
+                    setAlerts(alerts.map((item) => ({ ...item, read: true })))
+                  }
+                >
+                  Đánh dấu tất cả đã đọc
+                </button>
+              )}
+              {visibleAlerts.map((item) => (
+                <a
+                  className="notice"
+                  key={item.time}
+                  href={"#post-" + item.id}
+                  onClick={() =>
+                    setAlerts(
+                      alerts.map((a) =>
+                        a === item ? { ...a, read: true } : a,
+                      ),
+                    )
+                  }
+                >
+                  <i
+                    className={
+                      item.read
+                        ? "bi bi-check2"
+                        : "bi bi-circle-fill text-primary"
+                    }
+                  />{" "}
+                  {item.text}{" "}
+                  <small>{new Date(item.time).toLocaleString("vi-VN")}</small>
+                </a>
+              ))}
+              {alerts.length > alertLimit && (
+                <button
+                  className="btn btn-outline-primary rounded-pill w-100 mt-2"
+                  aria-expanded={showAllAlerts}
+                  onClick={() => setShowAllAlerts(!showAllAlerts)}
+                >
+                  {showAllAlerts ? "Thu gọn" : "Xem thêm (" + (alerts.length - alertLimit) + ")"}
+                  <i aria-hidden="true" className={showAllAlerts ? "bi bi-chevron-up ms-2" : "bi bi-chevron-down ms-2"} />
+                </button>
+              )}
+            </section>
+          )}
+          {feedPage && (
+            <>
+              <div className="feed-heading">
+                <h2>{detail ? "Bài viết" : titles[page]}</h2>
+                {detail ? (
+                  <a href="#home">Về bảng tin</a>
+                ) : (
+                  <button
+                    className="link"
+                    onClick={() => setShowFeed(!showFeed)}
+                  >
+                    {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
+                  </button>
+                )}
+              </div>
+              {showFeed && (
+                <>
+                  {!detail && (
+                    <div className="filters">
+                      <select
+                        aria-label="Chủ đề"
+                        id="topic-filter"
+                        className="form-select form-select-sm w-auto"
+                        value={selectedTopic}
+                        onChange={(e) => setSelectedTopic(e.target.value)}
+                      >
+                        <option value="Tất cả">Tất cả chủ đề</option>
+                        {topics.map((t) => (
+                          <option key={t}>{t}</option>
+                        ))}
+                      </select>
+                      <label>
+                        <input
+                          className="form-check-input me-2"
+                          type="checkbox"
+                          checked={likedOnly}
+                          onChange={(e) => setLikedOnly(e.target.checked)}
+                        />
+                        Chỉ xem bài đã thích
+                      </label>
+                      {hasFilters && (
+                        <button className="link" onClick={clearFilters}>
+                          Xóa bộ lọc
+                        </button>
+                      )}
+                      <small role="status">
+                        Đang hiển thị {filteredPosts.length}/{pagePosts.length}{" "}
+                        bài viết
+                      </small>
+                    </div>
+                  )}
+                  <NewsFeed
+                    posts={filteredPosts}
+                    page={page}
+                    hasFilters={hasFilters}
+                    now={now}
+                    onUpdate={updatePost}
+                    onDelete={handleDelete}
+                    onTag={(tag) => filterHome(tag, "Tất cả")}
+                  />
+                </>
+              )}
+            </>
+          )}
+          <Footer />
+        </main>
+        <aside className="rail">
+          <section className="panel">
+            <h2>
+              <i aria-hidden="true" className="bi bi-graph-up-arrow" /> Nổi bật
+            </h2>
+            {[...posts]
+              .sort((a, b) => b.likes - a.likes)
+              .slice(0, 3)
+              .map((post) => (
+                <a className="popular" key={post.id} href={"#post-" + post.id}>
+                  <img className="avatar" src={post.avatar} alt="" />
+                  <div>
+                    <b>{post.author}</b>
+                    <small>
+                      {post.likes} lượt thích · {post.topic}
+                    </small>
+                  </div>
+                </a>
+              ))}
+            <a href="#explore">Khám phá thêm →</a>
+          </section>
+          <section className="panel">
+            <h2>Chủ đề lớp học</h2>
+            {topics.map((t) => (
+              <button
+                key={t}
+                className="chip"
+                onClick={() => filterHome("", t)}
+              >
+                {t}
+              </button>
+            ))}
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const [loggedIn, setLoggedIn] = useState(() => {
+    try {
+      return sessionStorage.getItem("letters.session") === "minhchi";
+    } catch {
+      return false;
+    }
+  });
+
+  function handleLogin() {
+    try {
+      sessionStorage.setItem("letters.session", "minhchi");
+    } catch {
+      // Nếu trình duyệt chặn lưu trữ, phiên chỉ tồn tại đến khi tải lại.
+    }
+    setLoggedIn(true);
+  }
+
+  function handleLogout() {
+    try {
+      sessionStorage.removeItem("letters.session");
+    } catch {
+      // Vẫn đóng bảng tin khi trình duyệt chặn lưu trữ.
+    }
+    location.hash = "home";
+    window.scrollTo(0, 0);
+    setLoggedIn(false);
+  }
+
+  if (!loggedIn) return <Login onLogin={handleLogin} />;
+  return <SocialPage onLogout={handleLogout} />;
 }

@@ -1,3 +1,41 @@
-export default function Header({query,onSearch}) {
- return <header><div className="topbar d-flex align-items-center gap-3"><input className="form-control search" aria-label="Tìm kiếm bài viết" placeholder="⌕  Tìm kiếm bài viết, người dùng..." value={query} onChange={e=>onSearch(e.target.value)}/><span className="ms-auto fw-semibold profile">Trần Văn Minh Chí</span></div><div className="hero text-center text-white rounded-4"><h1>Letters Social Mini</h1><p className="mb-0">Bảng tin lớp Ứng dụng Web</p></div></header>;
+export default function Header({ query, onSearch, searchable, dark, onTheme, onLogout }) {
+  return (
+    <header className="topbar">
+      {searchable && (
+        <label className="search">
+          <i aria-hidden="true" className="bi bi-search" />
+          <input
+            type="search"
+            aria-label="Tìm kiếm bài viết"
+            placeholder="Tìm bài viết, tác giả, #hashtag"
+            value={query}
+            onChange={(e) => onSearch(e.target.value)}
+          />
+        </label>
+      )}
+      <button
+        className="ms-auto"
+        aria-label="Giao diện tối"
+        aria-pressed={dark}
+        onClick={onTheme}
+      >
+        <i
+          aria-hidden="true"
+          className={dark ? "bi bi-sun" : "bi bi-moon-stars"}
+        />
+      </button>
+      <a href="#profile">
+        <strong>Trần Văn Minh Chí</strong>
+        <img
+          className="avatar"
+          src={import.meta.env.BASE_URL + "images/profile.svg"}
+          alt="Ảnh đại diện Trần Văn Minh Chí"
+        />
+      </a>
+      <button className="logout" onClick={onLogout} aria-label="Đăng xuất" title="Đăng xuất">
+        <i className="bi bi-box-arrow-right" aria-hidden="true" />
+        <span>Đăng xuất</span>
+      </button>
+    </header>
+  );
 }

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "homepage": "https://chitranhcmcity-debug.github.io/React-SocialMini",
+  "homepage": "https://chitranhcmcity-debug.github.io/Letters-Social-Mini-2.0",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "bootstrap": "^5.3.3",
+    "bootstrap-icons": "^1.13.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

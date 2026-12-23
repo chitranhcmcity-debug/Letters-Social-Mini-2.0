@@ -1,7 +1,39 @@
-import {useEffect} from 'react';
-import PostCard from './PostCard';
-export default function NewsFeed({posts,onLike}){
- console.log('Render NewsFeed');
- useEffect(()=>{console.log('NewsFeed: effect setup');return ()=>console.log('NewsFeed: effect cleanup');},[]);
- return <section className="mt-4"><h2 className="h5 fw-bold mb-3">Bảng tin ({posts.length} bài viết)</h2>{posts.length===0&&<p>Không tìm thấy bài viết.</p>}<div className="row g-3">{posts.map((post,i)=><div className={i===posts.length-1&&posts.length%2===1?'col-12':'col-12 col-md-6'} key={post.id}><PostCard post={post} onLike={onLike}/></div>)}</div></section>;
+﻿import { useEffect } from "react";
+import PostCard from "./PostCard";
+export default function NewsFeed({
+  posts,
+  page,
+  hasFilters,
+  now,
+  onUpdate,
+  onDelete,
+  onTag,
+}) {
+  useEffect(() => {
+    console.log("NewsFeed: effect setup");
+    return () => console.log("NewsFeed: effect cleanup");
+  }, []);
+  if (posts.length === 0) {
+    let text = "Chưa có bài viết nào. Hãy đăng bài đầu tiên!";
+    if (page === "saved")
+      text = "Nhấn biểu tượng dấu trang trên bài viết để lưu vào đây.";
+    if (page.startsWith("post-"))
+      text = "Không tìm thấy bài viết trên trình duyệt này.";
+    if (hasFilters) text = "Không tìm thấy bài viết phù hợp.";
+    return <p className="panel">{text}</p>;
+  }
+  return (
+    <section>
+      {posts.map((post) => (
+        <PostCard
+          key={post.id}
+          post={post}
+          now={now}
+          onUpdate={onUpdate}
+          onDelete={onDelete}
+          onTag={onTag}
+        />
+      ))}
+    </section>
+  );
 }
