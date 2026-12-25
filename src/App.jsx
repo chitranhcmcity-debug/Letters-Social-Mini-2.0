@@ -7,12 +7,14 @@ import Footer from "./components/Footer";
 import CreatePostForm from "./components/CreatePostForm";
 import { initialPosts, topics } from "./data/posts";
 import { localizeSample } from "./data/samplePosts";
+import { recommend } from "./services/recommendations";
 import { getPosts, sendPost } from "./services/postService";
 import { findUser } from "./accounts";
 import WinterTeam from "./components/WinterTeam";
 import Login from "./components/Login";
 const titles = {
   home: "Bảng tin",
+  foryou: "Dành cho bạn",
   explore: "Khám phá",
   saved: "Đã lưu",
   profile: "Cá nhân",
@@ -59,6 +61,7 @@ function SocialPage({ user, onLogout }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
   const [retry, setRetry] = useState(0);
+  const [rankingHistory, setRankingHistory] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -114,6 +117,7 @@ function SocialPage({ user, onLogout }) {
     setLikedOnly(false);
   }
   function resetView() {
+    setRankingHistory(null);
     clearFilters();
     setShowAllAlerts(false);
     setShowFeed(true);
@@ -159,6 +163,8 @@ function SocialPage({ user, onLogout }) {
   }
   // Chỉ thay các thuộc tính cần sửa trên bài có id tương ứng.
   function updatePost(id, changes, message) {
+    // Giữ vị trí bài đang đọc cho đến khi người dùng cập nhật gợi ý.
+    if (page === "foryou") setRankingHistory((old) => old ?? posts);
     setPosts((current) =>
       current.map((post) => (post.id === id ? { ...post, ...changes } : post)),
     );
@@ -191,7 +197,8 @@ function SocialPage({ user, onLogout }) {
   const hasFilters = keyword !== "" || selectedTopic !== "Tất cả" || likedOnly;
   const detail = page.startsWith("post-");
   const feedPage = page !== "settings" && page !== "alerts";
-  const pagePosts = posts.filter((post) => {
+  const suggestions = page === "foryou" ? recommend(posts, rankingHistory ?? posts) : null;
+  const pagePosts = suggestions?.posts ?? posts.filter((post) => {
     if (detail) return page === "post-" + post.id;
     if (page === "saved") return post.saved;
     if (page === "profile") return post.mine;
@@ -207,7 +214,7 @@ function SocialPage({ user, onLogout }) {
   });
   // filter đã tạo mảng mới nên sort không thay đổi state posts.
   if (page === "explore") filteredPosts.sort((a, b) => b.likes - a.likes);
-  else filteredPosts.sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
+  else if (!suggestions) filteredPosts.sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
 
   return (
     <div className="site" data-bs-theme={dark ? "dark" : "light"}>
@@ -360,6 +367,25 @@ function SocialPage({ user, onLogout }) {
               </div>
               {showFeed && (
                 <>
+                  {suggestions && (
+                    <section className="panel suggestions">
+                      <strong><i className="bi bi-stars me-2" aria-hidden="true" />
+                        {suggestions.neighbors ? "Gợi ý theo tương tác của bạn" : "Phổ biến trong lớp"}
+                      </strong>
+                      <p className="my-2">
+                        {suggestions.neighbors
+                          ? "Những người từng thích, lưu hoặc bình luận cùng bài với bạn cũng quan tâm đến các bài dưới đây."
+                          : "Thử thích, bình luận hoặc lưu vài bài để nhận gợi ý riêng."}
+                      </p>
+                      <small>Dựa trên 10 hồ sơ giả lập và hoạt động của tài khoản này trên thiết bị.</small>
+                      {rankingHistory && (
+                        <button className="btn btn-primary btn-sm mt-3" onClick={() => setRankingHistory(null)}>
+                          <i className="bi bi-arrow-clockwise me-1" aria-hidden="true" />
+                          Cập nhật gợi ý
+                        </button>
+                      )}
+                    </section>
+                  )}
                   {!detail && (
                     <div className="filters">
                       <select
@@ -432,6 +458,7 @@ function SocialPage({ user, onLogout }) {
                   )}
                   {(!loading || filteredPosts.length > 0) && (
                     <NewsFeed
+                      reasons={suggestions?.reasons}
                       name={user.name}
                       posts={filteredPosts}
                       page={page}

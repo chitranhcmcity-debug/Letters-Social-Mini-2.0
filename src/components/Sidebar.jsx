@@ -1,5 +1,6 @@
 const icons = {
   home: "house-door",
+  foryou: "stars",
   explore: "compass",
   saved: "bookmark",
   profile: "person",

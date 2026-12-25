@@ -15,8 +15,15 @@ export default function Snowfall() {
   return (
     <div aria-hidden="true">
       <div className="christmas-corners">
-        <img src={import.meta.env.BASE_URL + "images/christmas.png"} alt="" />
-        <img src={import.meta.env.BASE_URL + "images/christmas.png"} alt="" />
+        {["left", "right"].map((side) => (
+          <div className={"snow-player " + side} key={side}>
+            <img src={import.meta.env.BASE_URL + "images/christmas.png"} alt="" />
+            <div className="snow-flight">
+              <div className="snowball" />
+            </div>
+            <div className="snow-splash" />
+          </div>
+        ))}
       </div>
       <div className="snowfall">
         {flakes.map((style, i) => (

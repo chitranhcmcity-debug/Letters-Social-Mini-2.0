@@ -3,6 +3,7 @@ import PostCard from "./PostCard";
 export default function NewsFeed({
   name,
   posts,
+  reasons,
   page,
   hasFilters,
   now,
@@ -30,6 +31,7 @@ export default function NewsFeed({
           name={name}
           key={post.id}
           post={post}
+          reason={reasons?.get(post.id)}
           now={now}
           onUpdate={onUpdate}
           onDelete={onDelete}

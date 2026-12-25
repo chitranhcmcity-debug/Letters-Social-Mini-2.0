@@ -28,6 +28,7 @@ function timeAgo(date, now) {
 export default function PostCard({
   name,
   post,
+  reason,
   now,
   onUpdate,
   onDelete,
@@ -144,6 +145,7 @@ export default function PostCard({
     const link = location.href.split("#")[0] + "#post-" + post.id;
     try {
       await navigator.clipboard.writeText(link);
+      if (!post.mine && !post.copiedLink) onUpdate(post.id, { copiedLink: true });
       setNotice(
         post.mine
           ? "Đã sao chép liên kết. Bài này chỉ có trên trình duyệt này."
@@ -160,6 +162,11 @@ export default function PostCard({
 
   return (
     <article className="panel post-card">
+      {reason && (
+        <small className="mb-3">
+          <i className="bi bi-stars me-1" aria-hidden="true" /> {reason}
+        </small>
+      )}
       <div className="author">
         <img className="avatar" src={post.avatar} alt="" />
         <div>
@@ -227,7 +234,11 @@ export default function PostCard({
             {isLongPost && (
               <button
                 className="link ms-1"
-                onClick={() => setExpanded(!expanded)}
+                onClick={() => {
+                  if (!expanded && !post.mine && !post.expandedOnce)
+                    onUpdate(post.id, { expandedOnce: true });
+                  setExpanded(!expanded);
+                }}
               >
                 {expanded ? "Thu gọn" : "Xem thêm"}
               </button>
