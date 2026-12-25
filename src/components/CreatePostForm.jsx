@@ -163,7 +163,7 @@ export default function CreatePostForm({ name, onAddPost, post, onCancel }) {
             )}
           </div>
         </div>
-        <div className="mt-3">
+        {!post?.clipKey && <div className="mt-3">
           <input
             hidden
             ref={fileRef}
@@ -198,7 +198,7 @@ export default function CreatePostForm({ name, onAddPost, post, onCancel }) {
           {image && (
             <img src={image} className="post-image mt-2" alt="Xem trước" />
           )}
-        </div>
+        </div>}
         {post && (
           <button
             type="button"

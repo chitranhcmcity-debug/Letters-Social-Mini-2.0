@@ -1,5 +1,6 @@
 ﻿export default function Header({
   name,
+  onCreate,
   query,
   onSearch,
   searchable,
@@ -9,6 +10,13 @@
 }) {
   return (
     <header className="topbar">
+      <div className="mobile-brand">
+        <a href="#home">Letters</a>
+        {onCreate && <button onClick={onCreate} aria-label="Tạo bài viết"><i className="bi bi-plus-square" /></button>}
+        {searchable && <button aria-label="Tìm kiếm" onClick={e => {
+          e.currentTarget.closest("header").querySelector("input").focus();
+        }}><i className="bi bi-search" /></button>}
+      </div>
       {searchable && (
         <label className="search">
           <i aria-hidden="true" className="bi bi-search" />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Comments from "./Comments";
+import { Clip } from "./Shorts";
 import CreatePostForm from "./CreatePostForm";
 
 const reactions = ["Thích", "❤️ Yêu thích", "😆 Haha", "😮 Wow", "😢 Buồn"];
@@ -244,6 +245,7 @@ export default function PostCard({
               </button>
             )}
           </p>
+          {post.clipKey && <Clip fileKey={post.clipKey} />}
           {post.image && (
             <img
               className="post-image"

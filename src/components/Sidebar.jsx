@@ -1,5 +1,6 @@
 const icons = {
   home: "house-door",
+  shorts: "collection-play",
   foryou: "stars",
   explore: "compass",
   saved: "bookmark",
@@ -19,6 +20,7 @@ export default function Sidebar({ page, titles, unread, onReset }) {
             key={key}
             href={"#" + key}
             aria-label={titles[key]}
+            title={titles[key]}
             aria-current={page === key ? "page" : undefined}
             onClick={onReset}
           >

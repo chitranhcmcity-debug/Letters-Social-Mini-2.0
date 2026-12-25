@@ -17,6 +17,7 @@ export default function NewsFeed({
   }, []);
   if (posts.length === 0) {
     let text = "Chưa có bài viết nào. Hãy đăng bài đầu tiên!";
+    if (page === "shorts") text = "Chưa có video. Chọn Tạo video để đăng đoạn phim đầu tiên.";
     if (page === "saved")
       text = "Nhấn biểu tượng dấu trang trên bài viết để lưu vào đây.";
     if (page.startsWith("post-"))

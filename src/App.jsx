@@ -12,8 +12,13 @@ import { getPosts, sendPost } from "./services/postService";
 import { findUser } from "./accounts";
 import WinterTeam from "./components/WinterTeam";
 import Login from "./components/Login";
+import { ShortComposer, StoryStrip } from "./components/Shorts";
+import { clipFile } from "./services/clips";
+import "./social.css";
+import { flushSync } from "react-dom";
 const titles = {
   home: "Bảng tin",
+  shorts: "Video ngắn",
   foryou: "Dành cho bạn",
   explore: "Khám phá",
   saved: "Đã lưu",
@@ -54,6 +59,8 @@ function SocialPage({ user, onLogout }) {
   const [page, setPage] = useState(readPage);
   const [showFeed, setShowFeed] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [showShort, setShowShort] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedTopic, setSelectedTopic] = useState("Tất cả");
   const [likedOnly, setLikedOnly] = useState(false);
@@ -117,6 +124,8 @@ function SocialPage({ user, onLogout }) {
     setLikedOnly(false);
   }
   function resetView() {
+    setShowShort(false);
+    setFiltersOpen(false);
     setRankingHistory(null);
     clearFilters();
     setShowAllAlerts(false);
@@ -170,8 +179,36 @@ function SocialPage({ user, onLogout }) {
     );
     if (message) notify(message, id);
   }
-  function handleDelete(id) {
+  async function publishShort(file, content) {
+    const id = Date.now();
+    const clipKey = prefix + id + "-" + crypto.randomUUID();
+    const post = {
+      id, clipKey, content, author: user.name, topic: "Chia sẻ", mine: true,
+      avatar: import.meta.env.BASE_URL + "images/profile.svg",
+      likes: 0, liked: false, comments: [],
+    };
+    await clipFile("put", clipKey, file);
+    try {
+      localStorage.setItem(prefix + "posts", JSON.stringify([post, ...posts]));
+    } catch (error) {
+      await clipFile("delete", clipKey);
+      throw error;
+    }
+    setPosts(current => [post, ...current]);
+    notify("Bạn đã đăng video ngắn", id);
+    resetView();
+  }
+  async function handleDelete(id) {
     if (window.confirm("Xóa bài viết này?")) {
+      const target = posts.find(p => p.id === id && p.mine);
+      if (target?.clipKey) {
+        try {
+          await clipFile("delete", target.clipKey);
+        } catch {
+          window.alert("Không thể xóa video. Vui lòng thử lại.");
+          return;
+        }
+      }
       setPosts((current) =>
         current.filter((post) => post.id !== id || !post.mine),
       );
@@ -200,6 +237,7 @@ function SocialPage({ user, onLogout }) {
   const suggestions = page === "foryou" ? recommend(posts, rankingHistory ?? posts) : null;
   const pagePosts = suggestions?.posts ?? posts.filter((post) => {
     if (detail) return page === "post-" + post.id;
+    if (page === "shorts") return !!post.clipKey;
     if (page === "saved") return post.saved;
     if (page === "profile") return post.mine;
     return true;
@@ -227,6 +265,7 @@ function SocialPage({ user, onLogout }) {
         />
         <main className="page">
           <Header
+            onCreate={page === "home" ? () => setShowForm(!showForm) : null}
             name={user.name}
             onLogout={onLogout}
             query={query}
@@ -242,20 +281,19 @@ function SocialPage({ user, onLogout }) {
             </p>
           )}
           {page === "home" && (
-            <section className="hero letters-banner">
-              <div>
-                <small>LỚP ỨNG DỤNG WEB</small>
-                <h1>Letters Social Mini</h1>
-              </div>
-              <button
-                aria-expanded={showForm}
-                onClick={() => setShowForm(!showForm)}
-              >
-                <i aria-hidden="true" className="bi bi-pencil-square" />{" "}
-                {showForm ? "Đóng biểu mẫu" : "Tạo bài viết"}
+            <section className="quick-write">
+              <a href="#profile"><img className="avatar" src={import.meta.env.BASE_URL + "images/profile.svg"} alt={user.name} /></a>
+              <button aria-expanded={showForm} onClick={() => setShowForm(!showForm)}>
+                {showForm ? "Đóng biểu mẫu" : "Bạn đang nghĩ gì?"}
               </button>
+              <button aria-label="Thêm ảnh" onClick={() => {
+                flushSync(() => setShowForm(true));
+                document.querySelector(".page > .composer input[type=file]")?.click();
+              }}><i className="bi bi-image-fill" /></button>
+              <button aria-label="Tạo video ngắn" onClick={() => setShowShort(true)}><i className="bi bi-camera-reels-fill" /></button>
             </section>
           )}
+          {showShort && <ShortComposer onPublish={publishShort} onClose={() => setShowShort(false)} />}
           {page === "profile" && (
             <section className="hero cover">
               <img
@@ -270,6 +308,14 @@ function SocialPage({ user, onLogout }) {
           )}
           {showForm && (
             <CreatePostForm name={user.name} onAddPost={handleAddPost} />
+          )}
+          {page === "home" && !keyword && <StoryStrip posts={posts} onCreate={() => setShowShort(true)} />}
+          {page === "shorts" && (
+            <section className="short-intro">
+              <i className="bi bi-camera-reels-fill" />
+              <div><strong>Video của bạn</strong><small>Tối đa 60 giây · Lưu trên thiết bị này</small></div>
+              <button className="btn btn-primary" onClick={() => setShowShort(true)}>+ Tạo video</button>
+            </section>
           )}
           {page === "settings" && (
             <section className="panel">
@@ -286,6 +332,7 @@ function SocialPage({ user, onLogout }) {
               <p className="mt-3 mb-0 text-secondary">
                 Bài mới được gửi đến JSONPlaceholder để thực hành. Bản lưu bài
                 viết, ảnh, góp ý và hoạt động nằm trên trình duyệt này.
+                Video ngắn và chú thích chỉ lưu trong trình duyệt, không gửi đến API.
               </p>
             </section>
           )}
@@ -354,6 +401,9 @@ function SocialPage({ user, onLogout }) {
             <>
               <div className={page === "home" ? "feed-heading home-heading" : "feed-heading"}>
                 <h2>{detail ? "Bài viết" : titles[page]}</h2>
+                {page === "home" && showFeed && <button className="mobile-filters" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+                  <i className="bi bi-sliders" /> {hasFilters ? "Đang lọc" : "Bộ lọc"}
+                </button>}
                 {detail ? (
                   <a href="#home">Về bảng tin</a>
                 ) : (
@@ -389,7 +439,7 @@ function SocialPage({ user, onLogout }) {
                     </section>
                   )}
                   {!detail && (
-                    <div className="filters">
+                    <div className={"filters" + (filtersOpen ? " is-open" : "")}>
                       <select
                         aria-label="Chủ đề"
                         id="topic-filter"
