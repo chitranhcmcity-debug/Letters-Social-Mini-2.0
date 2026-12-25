@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 350">
+  <defs>
+    <linearGradient id="paper" x2=".35" y2="1">
+      <stop stop-color="#fff"/><stop offset=".5" stop-color="#fff3ee"/><stop offset="1" stop-color="#d8bdbe"/>
+    </linearGradient>
+    <linearGradient id="lining" x2=".15" y2="1">
+      <stop stop-color="#fff5ef"/><stop offset=".45" stop-color="#facac0"/><stop offset="1" stop-color="#a4525b"/>
+    </linearGradient>
+    <radialGradient id="heart" cx=".53" cy=".7" r=".74">
+      <stop stop-color="#dd145c"/><stop offset=".56" stop-color="#ff56ad"/><stop offset=".84" stop-color="#ffa9d6"/><stop offset="1" stop-color="#fff"/>
+    </radialGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#300093" stop-opacity=".8"/><stop offset="1" stop-color="#44007d" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
+    <path id="star" d="M0-27Q2-2 27 0Q2 2 0 27Q-2 2-27 0Q-2-2 0-27" fill="white"/>
+    <path id="love" d="M0 84C-18 64-85 34-77-11C-71-48-27-63 0-27C31-64 77-47 79-7C82 31 26 61 0 84Z"/>
+  </defs>
+  <ellipse cx="344" cy="316" rx="150" ry="18" fill="url(#shadow)"/>
+  <path d="M0 317C160 291 216 161 142 164C58 171 94 306 276 227S499 182 574 95" fill="none" stroke="white" stroke-width="4.5" stroke-dasharray="10 6"/>
+  <g fill="white">
+    <g filter="url(#soft)"><use href="#star" x="180" y="75"/><use href="#star" x="545" y="234"/></g>
+    <use href="#star" x="180" y="75"/><use href="#star" transform="translate(545 234) scale(.63)"/>
+  </g>
+  <g transform="translate(350 151) rotate(-10)" stroke-linejoin="round">
+    <path d="M-125 99V-29Q-125-43-111-49L-15-115Q6-129 25-110L119-12Q125-6 125 6V103Q125 121 103 121H-104Q-125 121-125 99Z" fill="url(#lining)" stroke="#fff8f5" stroke-width="3"/>
+    <g transform="translate(26 -20) rotate(7)">
+      <use href="#love" fill="#ff79ae" filter="url(#soft)"/>
+      <use href="#love" fill="url(#heart)" stroke="#ffebef" stroke-width="2"/>
+    </g>
+    <path d="M-125-35Q-124-43-115-39L13 53L-119 115Q-125 109-125 99Z" fill="url(#paper)"/>
+    <path d="M125 1Q124-7 115-3L-6 52L116 116Q125 111 125 99Z" fill="url(#paper)"/>
+    <path d="M-120 110L-12 39Q3 29 23 40L119 111" fill="#96616d" opacity=".55" filter="url(#soft)"/>
+    <path d="M-121 111L-11 44Q4 35 22 45L120 111Q115 121 100 121H-104Q-115 121-121 111Z" fill="url(#paper)"/>
+    <path d="M-119 111L-11 44Q4 35 22 45L118 110" fill="none" stroke="#fff" stroke-width="2"/>
+  </g>
+  <path d="M530 57L639 29L610 102L586 86L565 101L560 70Z" fill="url(#paper)" stroke="white" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M560 70L639 29L576 80L565 101Z" fill="#e5c4bb"/>
+  <path d="M576 80L586 86L565 101Z" fill="#bf938a"/>
+</svg>

@@ -232,6 +232,80 @@
   font-weight: 650;
   white-space: nowrap;
 }
+.letters-banner {
+  container-type: inline-size;
+  aspect-ratio: 5.8;
+  padding: 0;
+  gap: 0;
+  background:
+    url("/images/banner-waves.svg") bottom / 100% 26% no-repeat,
+    radial-gradient(ellipse at 63% 103%, #c099ff99, transparent 41%),
+    linear-gradient(108deg, #0054ed 22%, #4736f4 57%, #952bfa);
+}
+.letters-banner::after {
+  inset: 0 auto 0 43.5%;
+  width: 31.3%;
+  height: auto;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: url("/images/letters.svg") center / contain no-repeat;
+}
+.letters-banner > div {
+  margin: 0 0 1.4cqw 3.8cqw;
+}
+.hero.letters-banner small {
+  display: block;
+  font-size: max(10px, 1.8cqw);
+  letter-spacing: .22cqw;
+  margin-bottom: .8cqw;
+  font-weight: 800;
+}
+.hero.letters-banner h1 {
+  font-size: 4.65cqw;
+  letter-spacing: -.16cqw;
+  font-weight: 900;
+  margin: 0;
+  line-height: 1.1;
+}
+.site .hero.letters-banner button {
+  margin: 0 2.6cqw 1cqw auto;
+  color: #3827ed;
+  font-size: 2.22cqw;
+  font-weight: 800;
+  padding: 1.2cqw 2.2cqw;
+  min-height: 40px;
+  border-radius: 99px;
+  box-shadow: 0 4px 16px #34149825;
+}
+.site .hero.letters-banner button:hover {
+  background: #f1efff;
+}
+@media (max-width: 580px) {
+  .hero.letters-banner {
+    aspect-ratio: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px 0;
+    gap: 12px;
+  }
+  .letters-banner::after {
+    left: 55%;
+    width: 44%;
+    background-size: contain;
+  }
+  .letters-banner > div {
+    margin: 0 0 0 4cqw;
+  }
+  .hero.letters-banner h1 {
+    font-size: 6cqw;
+  }
+  .site .hero.letters-banner button {
+    margin: 0 0 0 4cqw;
+    font-size: 14px;
+    padding: 8px 16px;
+  }
+}
 .hero .avatar {
   width: 72px;
   height: 72px;

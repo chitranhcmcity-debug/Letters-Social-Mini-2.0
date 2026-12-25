@@ -234,7 +234,7 @@ function SocialPage({ user, onLogout }) {
             </p>
           )}
           {page === "home" && (
-            <section className="hero">
+            <section className="hero letters-banner">
               <div>
                 <small>LỚP ỨNG DỤNG WEB</small>
                 <h1>Letters Social Mini</h1>
