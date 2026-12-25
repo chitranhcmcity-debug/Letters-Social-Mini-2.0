@@ -1,4 +1,4 @@
-﻿import { useState, useRef } from "react";
+﻿import { useState, useRef, useEffect } from "react";
 import { topics } from "../data/posts";
 
 const MAX_CONTENT_LENGTH = 250;
@@ -57,15 +57,33 @@ export default function CreatePostForm({ name, onAddPost, post, onCancel }) {
   const disabled =
     !cleanAuthor || !cleanContent || cleanContent.length > MAX_CONTENT_LENGTH;
 
-  function handleSubmit(e) {
+  const pending = useRef(null);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
+  useEffect(() => () => pending.current?.abort(), []);
+
+  async function handleSubmit(e) {
     e.preventDefault();
+    if (pending.current || reading) return;
     const validationErrors = validateForm(cleanAuthor, cleanContent);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
-    onAddPost({ author: cleanAuthor, topic, content: cleanContent, image });
-    setAuthor("");
-    setTopic("React");
-    setContent("");
+    const data = { author: cleanAuthor, topic, content: cleanContent, image };
+    if (post) return onAddPost(data);
+    const controller = new AbortController();
+    pending.current = controller;
+    setSending(true);
+    setSendError("");
+    try {
+      await onAddPost(data, controller.signal);
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setSendError("Chưa đăng được bài. " + error.message + ". Hãy thử lại.");
+      }
+    } finally {
+      pending.current = null;
+      if (!controller.signal.aborted) setSending(false);
+    }
   }
 
   return (
@@ -73,125 +91,142 @@ export default function CreatePostForm({ name, onAddPost, post, onCancel }) {
       <h2 className="h5 fw-bold">
         {post ? "Chỉnh sửa bài viết" : "Bài viết mới"}
       </h2>
-      <div className="row g-3">
-        <div className="col-md-7">
-          <label htmlFor={post ? "edit-author-" + post.id : "author"}>
-            Tên tác giả
-          </label>
+      <fieldset disabled={sending}>
+        <div className="row g-3">
+          <div className="col-md-7">
+            <label htmlFor={post ? "edit-author-" + post.id : "author"}>
+              Tên tác giả
+            </label>
+            <input
+              id={post ? "edit-author-" + post.id : "author"}
+              className="form-control"
+              placeholder="Nhập họ tên của bạn..."
+              value={author}
+              onChange={(e) => {
+                setAuthor(e.target.value);
+                setErrors({ ...errors, author: "" });
+              }}
+              onBlur={() =>
+                setErrors({
+                  ...errors,
+                  author: validateForm(cleanAuthor, cleanContent).author,
+                })
+              }
+            />
+            {errors.author && (
+              <small className="text-danger">{errors.author}</small>
+            )}
+          </div>
+          <div className="col-md-5">
+            <label htmlFor={post ? "edit-topic-" + post.id : "topic"}>
+              Chủ đề
+            </label>
+            <select
+              id={post ? "edit-topic-" + post.id : "topic"}
+              className="form-select"
+              value={topic}
+              onChange={(e) => setTopic(e.target.value)}
+            >
+              {topics.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor={post ? "edit-content-" + post.id : "content"}>
+              Nội dung bài viết ({content.length}/{MAX_CONTENT_LENGTH})
+            </label>
+            <textarea
+              id={post ? "edit-content-" + post.id : "content"}
+              className="form-control"
+              rows="3"
+              value={content}
+              onChange={(e) => {
+                setContent(e.target.value);
+                setErrors({ ...errors, content: "" });
+              }}
+              onBlur={() =>
+                setErrors({
+                  ...errors,
+                  content: validateForm(cleanAuthor, cleanContent).content,
+                })
+              }
+            />
+            {cleanContent.length > MAX_CONTENT_LENGTH ? (
+              <small className="text-danger">
+                Nội dung không được vượt quá 250 ký tự.
+              </small>
+            ) : (
+              errors.content && (
+                <small className="text-danger">{errors.content}</small>
+              )
+            )}
+          </div>
+        </div>
+        <div className="mt-3">
           <input
-            id={post ? "edit-author-" + post.id : "author"}
-            className="form-control"
-            placeholder="Nhập họ tên của bạn..."
-            value={author}
-            onChange={(e) => {
-              setAuthor(e.target.value);
-              setErrors({ ...errors, author: "" });
-            }}
-            onBlur={() =>
-              setErrors({
-                ...errors,
-                author: validateForm(cleanAuthor, cleanContent).author,
-              })
-            }
+            hidden
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={chooseImage}
           />
-          {errors.author && (
-            <small className="text-danger">{errors.author}</small>
-          )}
-        </div>
-        <div className="col-md-5">
-          <label htmlFor={post ? "edit-topic-" + post.id : "topic"}>
-            Chủ đề
-          </label>
-          <select
-            id={post ? "edit-topic-" + post.id : "topic"}
-            className="form-select"
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-          >
-            {topics.map((item) => (
-              <option key={item}>{item}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor={post ? "edit-content-" + post.id : "content"}>
-            Nội dung bài viết ({content.length}/{MAX_CONTENT_LENGTH})
-          </label>
-          <textarea
-            id={post ? "edit-content-" + post.id : "content"}
-            className="form-control"
-            rows="3"
-            value={content}
-            onChange={(e) => {
-              setContent(e.target.value);
-              setErrors({ ...errors, content: "" });
-            }}
-            onBlur={() =>
-              setErrors({
-                ...errors,
-                content: validateForm(cleanAuthor, cleanContent).content,
-              })
-            }
-          />
-          {cleanContent.length > MAX_CONTENT_LENGTH ? (
-            <small className="text-danger">
-              Nội dung không được vượt quá 250 ký tự.
-            </small>
-          ) : (
-            errors.content && (
-              <small className="text-danger">{errors.content}</small>
-            )
-          )}
-        </div>
-      </div>
-      <div className="mt-3">
-        <input
-          hidden
-          ref={fileRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={chooseImage}
-        />
-        <button
-          type="button"
-          className="link"
-          disabled={reading}
-          onClick={() => fileRef.current.click()}
-        >
-          <i aria-hidden="true" className="bi bi-image" />{" "}
-          {image ? "Đổi ảnh" : "Thêm ảnh"}
-        </button>
-        {image && (
           <button
             type="button"
-            className="ms-3"
+            className="link"
             disabled={reading}
-            onClick={() => {
-              setImage("");
-              setImageError("");
-            }}
+            onClick={() => fileRef.current.click()}
           >
-            Xóa ảnh
+            <i aria-hidden="true" className="bi bi-image" />{" "}
+            {image ? "Đổi ảnh" : "Thêm ảnh"}
+          </button>
+          {image && (
+            <button
+              type="button"
+              className="ms-3"
+              disabled={reading}
+              onClick={() => {
+                setImage("");
+                setImageError("");
+              }}
+            >
+              Xóa ảnh
+            </button>
+          )}
+          <small>JPG, PNG hoặc WebP · Tối đa 1 MB</small>
+          {imageError && <p className="text-danger">{imageError}</p>}
+          {image && (
+            <img src={image} className="post-image mt-2" alt="Xem trước" />
+          )}
+        </div>
+        {post && (
+          <button
+            type="button"
+            className="btn btn-outline-secondary mt-3 me-2"
+            onClick={onCancel}
+          >
+            Hủy
           </button>
         )}
-        <small>JPG, PNG hoặc WebP · Tối đa 1 MB</small>
-        {imageError && <p className="text-danger">{imageError}</p>}
-        {image && (
-          <img src={image} className="post-image mt-2" alt="Xem trước" />
+        {!post && (
+          <small className="d-block mt-3">
+            Tên tác giả, chủ đề và nội dung sẽ được gửi đến API thử nghiệm
+            JSONPlaceholder. Ảnh chỉ lưu trên thiết bị.
+          </small>
         )}
-      </div>
-      {post && (
+        {sendError && (
+          <p role="alert" className="alert alert-danger mt-2">
+            <i className="bi bi-exclamation-triangle me-2" aria-hidden="true" />
+            {sendError}
+          </p>
+        )}
         <button
-          type="button"
-          className="btn btn-outline-secondary mt-3 me-2"
-          onClick={onCancel}
+          disabled={disabled || reading || sending}
+          className="btn btn-primary mt-3"
         >
-          Hủy
+          {post ? "Lưu thay đổi" : sending ? "Đang gửi…" : "Đăng bài"}
         </button>
-      )}
-      <button disabled={disabled || reading} className="btn btn-primary mt-3">
-        {post ? "Lưu thay đổi" : "Đăng bài"}
-      </button>
+      </fieldset>
     </form>
   );
 }

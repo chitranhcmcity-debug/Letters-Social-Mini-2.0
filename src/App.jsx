@@ -6,6 +6,7 @@ import NewsFeed from "./components/NewsFeed";
 import Footer from "./components/Footer";
 import CreatePostForm from "./components/CreatePostForm";
 import { initialPosts, topics } from "./data/posts";
+import { getPosts, sendPost } from "./services/postService";
 import { findUser } from "./accounts";
 import WinterTeam from "./components/WinterTeam";
 import Login from "./components/Login";
@@ -54,6 +55,43 @@ function SocialPage({ user, onLogout }) {
   const [selectedTopic, setSelectedTopic] = useState("Tất cả");
   const [likedOnly, setLikedOnly] = useState(false);
   const [now, setNow] = useState(Date.now);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    setLoading(true);
+    setLoadError("");
+    getPosts(signal)
+      .then((rows) => {
+        if (signal.aborted) return;
+        setPosts((current) => {
+          // Giữ lượt thích, bình luận và dấu trang khi tải lại.
+          const previous = new Map(current.map((post) => [post.id, post]));
+          const local = current.filter(
+            (post) => !String(post.id).startsWith("api-"),
+          );
+          return local.concat(
+            rows.map((row) => ({
+              likes: 0,
+              liked: false,
+              ...previous.get(row.id),
+              ...row,
+            })),
+          );
+        });
+      })
+      .catch((error) => {
+        if (!signal.aborted)
+          setLoadError("Không tải được bài viết từ API. " + error.message);
+      })
+      .finally(() => {
+        if (!signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [retry]);
 
   useEffect(() => {
     document.title = "Letters Social - " + posts.length + " bài viết";
@@ -99,9 +137,13 @@ function SocialPage({ user, onLogout }) {
       [{ text, id, read: false, time: Date.now() }, ...list].slice(0, 30),
     );
   }
-  function handleAddPost(data) {
+  async function handleAddPost(data, signal) {
+    const saved = await sendPost(data, signal);
+    if (signal.aborted) return;
     const newPost = {
-      ...data,
+      ...saved,
+      image: data.image,
+      // API mô phỏng có thể trả cùng serverId cho nhiều lần POST.
       id: Date.now(),
       mine: true,
       avatar: import.meta.env.BASE_URL + "images/profile.svg",
@@ -234,7 +276,8 @@ function SocialPage({ user, onLogout }) {
                 Giao diện tối
               </label>
               <p className="mt-3 mb-0 text-secondary">
-                Bài viết, góp ý và hoạt động chỉ lưu trên trình duyệt này.
+                Bài mới được gửi đến JSONPlaceholder để thực hành. Bản lưu bài
+                viết, ảnh, góp ý và hoạt động nằm trên trình duyệt này.
               </p>
             </section>
           )}
@@ -321,12 +364,18 @@ function SocialPage({ user, onLogout }) {
                       <select
                         aria-label="Chủ đề"
                         id="topic-filter"
-                        className="form-select form-select-sm w-auto"
+                        className="form-select form-select-sm"
+                        style={{ maxWidth: "min(100%, 16rem)" }}
                         value={selectedTopic}
                         onChange={(e) => setSelectedTopic(e.target.value)}
                       >
                         <option value="Tất cả">Tất cả chủ đề</option>
-                        {topics.map((t) => (
+                        {[
+                          ...new Set([
+                            ...topics,
+                            ...posts.map((post) => post.topic),
+                          ]),
+                        ].map((t) => (
                           <option key={t}>{t}</option>
                         ))}
                       </select>
@@ -350,16 +399,42 @@ function SocialPage({ user, onLogout }) {
                       </small>
                     </div>
                   )}
-                  <NewsFeed
-                    name={user.name}
-                    posts={filteredPosts}
-                    page={page}
-                    hasFilters={hasFilters}
-                    now={now}
-                    onUpdate={updatePost}
-                    onDelete={handleDelete}
-                    onTag={(tag) => filterHome(tag, "Tất cả")}
-                  />
+                  {loading && (
+                    <p className="panel" role="status">
+                      <span
+                        className="spinner-border spinner-border-sm me-2"
+                        aria-hidden="true"
+                      />
+                      Đang tải bài viết từ API…
+                    </p>
+                  )}
+                  {loadError && (
+                    <div className="alert alert-warning" role="alert">
+                      <i
+                        className="bi bi-exclamation-triangle me-2"
+                        aria-hidden="true"
+                      />
+                      {loadError} Đang dùng dữ liệu trên thiết bị.{" "}
+                      <button
+                        className="link"
+                        onClick={() => setRetry((n) => n + 1)}
+                      >
+                        Thử lại
+                      </button>
+                    </div>
+                  )}
+                  {(!loading || filteredPosts.length > 0) && (
+                    <NewsFeed
+                      name={user.name}
+                      posts={filteredPosts}
+                      page={page}
+                      hasFilters={hasFilters}
+                      now={now}
+                      onUpdate={updatePost}
+                      onDelete={handleDelete}
+                      onTag={(tag) => filterHome(tag, "Tất cả")}
+                    />
+                  )}
                 </>
               )}
             </>
