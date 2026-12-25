@@ -485,7 +485,9 @@
   margin-top: 15px;
 }
 .tools {
-  gap: 18px;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
   font-weight: 600;
 }
 .tools i {
@@ -640,35 +642,51 @@
 }
 .like-button {
   position: relative;
-  --bs-btn-color: #254cca;
-  --bs-btn-bg: #edf2ff;
-  --bs-btn-hover-color: #5030be;
-  --bs-btn-hover-bg: #e2e6ff;
-  --bs-btn-active-color: white;
-  --bs-btn-active-bg: #4430b9;
+}
+.comment-action {
+  --action-color: #6734bd;
+}
+.share-action {
+  --action-color: #006c69;
+}
+.site[data-bs-theme="dark"] .comment-action {
+  --action-color: #d3b5ff;
+}
+.site[data-bs-theme="dark"] .share-action {
+  --action-color: #76e5d7;
+}
+.site .tools .post-action {
+  --tone: var(--action-color, var(--accent));
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  font-size: 14px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  font-weight: 600;
-}
-.like-button i {
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 7px 15px;
   font-size: 15px;
+  font-weight: 700;
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 9%, var(--paper));
+  border: 1px solid color-mix(in srgb, var(--tone) 32%, var(--paper));
+  border-radius: 999px;
+  white-space: nowrap;
 }
-.like-button[aria-pressed="true"] {
-  --bs-btn-color: white;
-  --bs-btn-bg: #075eea;
-  background-image: linear-gradient(115deg, #0067ed, #7930e9);
-  --bs-btn-hover-color: white;
-  --bs-btn-hover-bg: #4430b9;
+.site .tools .post-action i {
+  font-size: 18px;
 }
-.like-button[aria-pressed="true"]:hover {
-  background-image: linear-gradient(115deg, #0755ce, #6122ca);
+.site .tools .post-action:is(:hover, :focus-visible, :active),
+.site .tools .comment-action[aria-expanded="true"] {
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 16%, var(--paper));
+  border-color: var(--tone);
 }
-.like-button:focus-visible {
-  outline: 2px solid #5936d7;
+.site .tools .like-button[aria-pressed="true"] {
+  color: white;
+  background: linear-gradient(115deg, #0755ce, #6122ca);
+  border-color: transparent;
+}
+.site .tools .post-action:focus-visible {
+  outline: 2px solid var(--tone);
   outline-offset: 3px;
   box-shadow: none;
 }
@@ -683,12 +701,15 @@
   min-width: 30px;
   min-height: 36px;
 }
-@media (max-width: 500px) {
+@media (max-width: 600px) {
   .tools {
-    gap: 8px;
+    gap: 6px;
   }
-  .tools .like-button {
-    padding: 3px 6px;
+  .site .tools .post-action {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 10px;
+    gap: 4px;
     font-size: 13px;
   }
 }

@@ -284,7 +284,7 @@ export default function PostCard({
           }}
         >
           <button
-            className="btn like-button"
+            className="btn like-button post-action"
             aria-pressed={post.liked}
             aria-expanded={showReactions}
             aria-description="Rê chuột, nhấn giữ hoặc nhấn phím mũi tên lên để chọn cảm xúc"
@@ -376,6 +376,7 @@ export default function PostCard({
           )}
         </div>
         <button
+          className="post-action comment-action"
           aria-label="Bình luận"
           aria-expanded={showComments}
           onClick={() => setShowComments(!showComments)}
@@ -383,7 +384,7 @@ export default function PostCard({
           <i aria-hidden="true" className="bi bi-chat" /> <span>Bình luận</span>{" "}
           {comments.length}
         </button>
-        <button aria-label="Chia sẻ" onClick={share}>
+        <button className="post-action share-action" aria-label="Chia sẻ" onClick={share}>
           <i aria-hidden="true" className="bi bi-send" /> <span>Chia sẻ</span>
         </button>
         <button
