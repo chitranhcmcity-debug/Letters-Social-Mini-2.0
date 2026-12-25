@@ -4,18 +4,40 @@
   --shadow: 0 3px 6px #2435650d, 0 9px 22px #24356516;
   --panel-border: 2px solid var(--line);
   --ink: #192644;
-  --muted: #60708a;
+  --muted: #4b5b78;
+  --violet: #7632c4;
+  --rose: #bd2264;
+  --teal: #007468;
+  --amber: #984509;
+  --sky: #00649b;
+  --green: #26723e;
+  --skyline: #c6e6ff;
+  --sunset: #f9dcf4;
+  --haze: #e1ddff;
   --line: #bfcee7;
   --accent: #3252d5;
   --soft: #edf1ff;
   min-height: 100vh;
-  background: var(--ground);
+  background:
+    radial-gradient(ellipse at top left, var(--skyline), transparent 60%),
+    radial-gradient(ellipse at top right, var(--sunset), transparent 60%),
+    linear-gradient(145deg, var(--haze), var(--ground));
+  background-attachment: fixed;
   color: var(--ink);
   font:
     15px/1.5 "Segoe UI",
     sans-serif;
 }
 .site[data-bs-theme="dark"] {
+  --violet: #c7a3ff;
+  --rose: #ff96bd;
+  --teal: #6be2ce;
+  --amber: #ffb477;
+  --sky: #77ceff;
+  --green: #92e8a5;
+  --skyline: #102f50;
+  --sunset: #361d42;
+  --haze: #1c1940;
   --paper: #1d2437;
   --ground: #0c111e;
   --shadow: 0 3px 6px #0003, 0 10px 24px #0005;
@@ -132,10 +154,23 @@
 .author i {
   font-size: 20px;
 }
-.sidebar nav a[aria-current],
+.sidebar a[href="#foryou"] i { color: var(--violet); }
+.sidebar a[href="#explore"] i { color: var(--teal); }
+.sidebar a[href="#saved"] i { color: var(--rose); }
+.sidebar a[href="#profile"] i { color: var(--sky); }
+.sidebar a[href="#alerts"] i { color: var(--amber); }
+.sidebar a[href="#home"] i { color: var(--accent); }
 .sidebar nav a:hover {
   background: var(--soft);
   color: var(--accent);
+}
+.sidebar nav a[aria-current] {
+  background: linear-gradient(115deg, #1558da, #7534db);
+  box-shadow: 0 4px 12px #5230bc30;
+  color: white;
+}
+.sidebar nav a[aria-current] i {
+  color: inherit;
 }
 .sidebar nav b {
   margin-left: auto;
@@ -405,8 +440,14 @@
   font-size: 18px;
   margin-bottom: 18px;
 }
+.rail .panel:first-child { --highlight: var(--rose); }
+.rail .panel:last-child { --highlight: var(--violet); }
+.rail .panel {
+  background: linear-gradient(color-mix(in srgb, var(--highlight) 9%, var(--paper)), var(--paper) 90px);
+  border-color: color-mix(in srgb, var(--highlight) 22%, var(--line));
+}
 .rail h2 i {
-  color: var(--accent);
+  color: var(--highlight);
   margin-right: 5px;
 }
 .site .popular {
@@ -421,10 +462,27 @@
 .popular small {
   font-size: 12px;
 }
+[data-topic="React"] { --topic-color: var(--sky); }
+[data-topic="JavaScript"] { --topic-color: var(--amber); }
+[data-topic="UI/UX"] { --topic-color: var(--rose); }
+[data-topic="Chia sẻ học tập"] { --topic-color: var(--green); }
+[data-topic="Học tập"] { --topic-color: var(--violet); }
+[data-topic="Công nghệ"] { --topic-color: var(--accent); }
+[data-topic="Chia sẻ"] { --topic-color: var(--teal); }
+.panel.post-card {
+  background: radial-gradient(ellipse 85% 115px at top left,
+    color-mix(in srgb, var(--topic-color, var(--accent)) 10%, var(--paper)),
+    var(--paper));
+  border-color: color-mix(in srgb, var(--topic-color, var(--accent)) 19%, var(--line));
+}
+.post-card .author .avatar {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px color-mix(in srgb, var(--topic-color, var(--accent)) 65%, var(--paper));
+}
 .site button.chip,
 .topic {
-  background: var(--soft);
-  color: var(--accent);
+  color: var(--topic-color, var(--accent));
+  background: color-mix(in srgb, currentColor 12%, var(--paper));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
   font-size: 12px;
   border-radius: 25px;
   padding: 4px 10px;
@@ -435,8 +493,20 @@
   padding: 7px 11px;
 }
 .site button.chip:hover {
-  background: var(--accent);
+  background: var(--topic-color, var(--accent));
   color: var(--paper);
+}
+.feed-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.feed-heading h2::before {
+  content: "";
+  width: 6px;
+  height: 24px;
+  border-radius: 8px;
+  background: linear-gradient(#2576ff, #a43be9, #fc518e);
 }
 .feed-heading,
 .comment {
@@ -522,7 +592,7 @@
   margin-top: 15px;
 }
 .btn-primary {
-  background: #2857d9;
+  background: linear-gradient(110deg, #1558da, #7534db);
   border-color: #2857d9;
 }
 @media (min-width: 851px) {

@@ -161,7 +161,7 @@ export default function PostCard({
   }
 
   return (
-    <article className="panel post-card">
+    <article className="panel post-card" data-topic={post.topic}>
       {reason && (
         <small className="mb-3">
           <i className="bi bi-stars me-1" aria-hidden="true" /> {reason}

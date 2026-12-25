@@ -497,11 +497,12 @@ function SocialPage({ user, onLogout }) {
             <a href="#explore">Khám phá thêm →</a>
           </section>
           <section className="panel">
-            <h2>Chủ đề lớp học</h2>
+            <h2><i className="bi bi-tags-fill" aria-hidden="true" /> Chủ đề lớp học</h2>
             {topics.map((t) => (
               <button
                 key={t}
                 className="chip"
+                data-topic={t}
                 onClick={() => filterHome("", t)}
               >
                 {t}
