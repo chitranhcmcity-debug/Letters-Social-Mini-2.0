@@ -11,7 +11,7 @@ export default function Sidebar({ page, titles, unread, onReset }) {
   return (
     <aside className="sidebar">
       <a className="brand" href="#home" onClick={onReset}>
-        <img src={import.meta.env.BASE_URL + "images/logo.png"} alt="" /> Letters
+        <img src={import.meta.env.BASE_URL + "images/letters-logo.svg"} alt="" /> Letters
       </a>
       <nav aria-label="Điều hướng">
         {Object.keys(titles).map((key) => (

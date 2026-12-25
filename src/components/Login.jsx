@@ -67,7 +67,7 @@ export default function Login({ onLogin }) {
         <div className="hero">
           <img
             className="avatar"
-            src={import.meta.env.BASE_URL + "images/logo.png"}
+            src={import.meta.env.BASE_URL + "images/letters-logo.svg"}
             alt=""
           />
           <div>
