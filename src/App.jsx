@@ -352,15 +352,17 @@ function SocialPage({ user, onLogout }) {
           )}
           {feedPage && (
             <>
-              <div className="feed-heading">
+              <div className={page === "home" ? "feed-heading home-heading" : "feed-heading"}>
                 <h2>{detail ? "Bài viết" : titles[page]}</h2>
                 {detail ? (
                   <a href="#home">Về bảng tin</a>
                 ) : (
                   <button
                     className="link"
+                    aria-expanded={showFeed}
                     onClick={() => setShowFeed(!showFeed)}
                   >
+                    <i aria-hidden="true" className={showFeed ? "bi bi-eye-slash me-2" : "bi bi-eye me-2"} />
                     {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
                   </button>
                 )}
@@ -421,7 +423,7 @@ function SocialPage({ user, onLogout }) {
                         </button>
                       )}
                       <small role="status">
-                        Đang hiển thị {filteredPosts.length}/{pagePosts.length}{" "}
+                        {filteredPosts.length}/{pagePosts.length}{" "}
                         bài viết
                       </small>
                     </div>
