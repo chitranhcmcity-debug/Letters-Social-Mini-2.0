@@ -6,6 +6,7 @@ import NewsFeed from "./components/NewsFeed";
 import Footer from "./components/Footer";
 import CreatePostForm from "./components/CreatePostForm";
 import { initialPosts, topics } from "./data/posts";
+import { localizeSample } from "./data/samplePosts";
 import { getPosts, sendPost } from "./services/postService";
 import { findUser } from "./accounts";
 import WinterTeam from "./components/WinterTeam";
@@ -37,7 +38,7 @@ function SocialPage({ user, onLogout }) {
       ? "letters."
       : "letters.data." + user.username + ".";
   const [posts, setPosts] = useState(() =>
-    readList(prefix + "posts", initialPosts),
+    readList(prefix + "posts", initialPosts).map(localizeSample),
   );
   const [alerts, setAlerts] = useState(() => readList(prefix + "alerts", []));
   const [dark, setDark] = useState(() => {

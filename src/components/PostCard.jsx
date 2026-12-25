@@ -48,6 +48,9 @@ export default function PostCard({
 
   const pressTimer = useRef(null);
   const longPress = useRef(false);
+  const touch = useRef(null);
+  const listRef = useRef(null);
+  const [preview, setPreview] = useState(null);
 
   function stopPress() {
     clearTimeout(pressTimer.current);
@@ -61,14 +64,62 @@ export default function PostCard({
     [],
   );
 
-  function startPress(e) {
+  function startPress(e, item = null) {
+    if (!e.isPrimary) return;
     longPress.current = false;
     if (e.pointerType !== "touch") return;
+    clearTimeout(closeTimer.current);
+    touch.current = { id: e.pointerId, x: e.clientX, y: e.clientY, item };
+    e.currentTarget.setPointerCapture(e.pointerId);
     e.currentTarget.focus({ preventScroll: true });
+    if (item) {
+      setPreview(item);
+      return;
+    }
     pressTimer.current = setTimeout(() => {
       longPress.current = true;
       setShowReactions(true);
     }, 400);
+  }
+
+  // Khi giữ ngón tay, sự kiện vẫn gửi về nút ban đầu. Xác định
+  // biểu cảm theo vị trí ngón tay trên thanh chọn, kể cả giữa hai nút.
+  function reactionAt(e) {
+    const rect = listRef.current?.getBoundingClientRect();
+    if (!rect || e.clientX < rect.left || e.clientX >= rect.right ||
+        e.clientY < rect.top - 16 || e.clientY > rect.bottom + 6) return null;
+    return reactions[Math.floor((e.clientX - rect.left) * reactions.length / rect.width)];
+  }
+
+  function movePress(e) {
+    const start = touch.current;
+    if (start?.id !== e.pointerId) return;
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) {
+      start.moved = true;
+      if (!longPress.current && !start.item) {
+        stopPress();
+        start.cancelled = true;
+      }
+    }
+    if (longPress.current || start.item) setPreview(reactionAt(e));
+  }
+
+  function finishPress(e) {
+    const start = touch.current;
+    if (start?.id !== e.pointerId) return;
+    touch.current = null;
+    stopPress();
+    setPreview(null);
+    if (e.type !== "pointerup" || start.cancelled) {
+      longPress.current = true;
+      setShowReactions(false);
+      return;
+    }
+    if (!longPress.current && !start.item) return;
+    longPress.current = true;
+    const item = reactionAt(e);
+    if (item) handleLike(item === post.reaction ? "" : item);
+    else if (start.moved || start.item) setShowReactions(false);
   }
 
   function handleLike(reaction) {
@@ -194,6 +245,10 @@ export default function PostCard({
       <div className="tools">
         <div
           className="reaction-picker"
+          onPointerMove={movePress}
+          onPointerUp={finishPress}
+          onPointerCancel={finishPress}
+          onLostPointerCapture={finishPress}
           onPointerEnter={(e) => {
             clearTimeout(closeTimer.current);
             if (e.pointerType === "mouse") setShowReactions(true);
@@ -222,9 +277,7 @@ export default function PostCard({
             aria-pressed={post.liked}
             aria-expanded={showReactions}
             aria-description="Rê chuột, nhấn giữ hoặc nhấn phím mũi tên lên để chọn cảm xúc"
-            onPointerDown={startPress}
-            onPointerUp={stopPress}
-            onPointerCancel={stopPress}
+            onPointerDown={(e) => startPress(e)}
             onContextMenu={(e) => e.preventDefault()}
             onKeyDown={(e) => {
               if (e.key === "ArrowUp") {
@@ -278,6 +331,7 @@ export default function PostCard({
             <div className="reaction-popover">
               <div
                 className="reaction-list"
+                ref={listRef}
                 role="group"
                 aria-label="Chọn cảm xúc"
               >
@@ -294,9 +348,13 @@ export default function PostCard({
                       title={label}
                       aria-label={label}
                       aria-pressed={post.reaction === item}
-                      onClick={() =>
-                        handleLike(item === post.reaction ? "" : item)
-                      }
+                      data-preview={preview === item || undefined}
+                      onPointerDown={(e) => startPress(e, item)}
+                      onContextMenu={(e) => e.preventDefault()}
+                      onClick={(e) => {
+                        if (longPress.current && e.detail > 0) return;
+                        handleLike(item === post.reaction ? "" : item);
+                      }}
                     >
                       {icon}
                     </button>

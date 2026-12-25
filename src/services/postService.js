@@ -1,3 +1,5 @@
+import { localizeSample } from "../data/samplePosts";
+
 const API_URL = "https://jsonplaceholder.typicode.com/posts";
 
 async function request(options) {
@@ -18,14 +20,15 @@ export async function getPosts(signal) {
     ) {
       throw new Error("Bài viết không hợp lệ");
     }
-    return {
+    return localizeSample({
       id: "api-" + id,
+      userId,
       author: "Người dùng " + userId,
       topic: title,
       content: body,
       time: "JSONPlaceholder",
       avatar: import.meta.env.BASE_URL + "images/profile.svg",
-    };
+    });
   });
 }
 

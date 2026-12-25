@@ -909,7 +909,28 @@
 .reaction-picker {
   position: relative;
   user-select: none;
+  -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+.reaction-picker button {
+  touch-action: none;
+}
+.site .reaction-list button[data-preview] {
+  background: var(--soft);
+  outline: 2px solid var(--accent);
+}
+.reaction-list button[data-preview]::before {
+  content: attr(aria-label);
+  position: absolute;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font: bold 11px/1.5 system-ui;
+  background: #202337;
+  color: white;
+  border-radius: 12px;
+  padding: 3px 8px;
 }
 .reaction-popover {
   position: absolute;
@@ -928,6 +949,7 @@
   box-shadow: 0 6px 22px #17295330;
 }
 .site .reaction-list button {
+  position: relative;
   width: clamp(36px, 12vw, 44px);
   height: clamp(36px, 12vw, 44px);
   border-radius: 50%;
@@ -940,7 +962,12 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .reaction-list button { transition: transform .15s ease; }
-  .reaction-list button:is(:hover, :focus-visible) {
+  .reaction-list button:is([data-preview], :focus-visible) {
+    transform: translateY(-4px) scale(1.18);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .reaction-list button:hover {
     transform: translateY(-4px) scale(1.18);
   }
 }
