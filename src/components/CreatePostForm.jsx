@@ -224,7 +224,12 @@ export default function CreatePostForm({ name, onAddPost, post, onCancel }) {
           disabled={disabled || reading || sending}
           className="btn btn-primary mt-3"
         >
-          {post ? "Lưu thay đổi" : sending ? "Đang gửi…" : "Đăng bài"}
+          {sending ? (
+            <span role="status">
+              <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />
+              Đang gửi bài…
+            </span>
+          ) : post ? "Lưu thay đổi" : "Đăng bài"}
         </button>
       </fieldset>
     </form>

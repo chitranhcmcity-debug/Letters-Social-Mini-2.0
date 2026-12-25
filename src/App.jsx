@@ -401,13 +401,19 @@ function SocialPage({ user, onLogout }) {
                     </div>
                   )}
                   {loading && (
-                    <p className="panel" role="status">
-                      <span
-                        className="spinner-border spinner-border-sm me-2"
-                        aria-hidden="true"
-                      />
-                      Đang tải bài viết từ API…
-                    </p>
+                    <div className="panel feed-loading" role="status">
+                      <div className="d-flex align-items-center gap-2">
+                        <span className="spinner-border spinner-border-sm" aria-hidden="true" />
+                        Đang tải bài viết từ API…
+                      </div>
+                      <div className="post-placeholder" aria-hidden="true">
+                        <span className="placeholder-avatar" />
+                        <span style={{ width: "42%" }} />
+                        <span style={{ width: "26%" }} />
+                        <span />
+                        <span style={{ width: "72%" }} />
+                      </div>
+                    </div>
                   )}
                   {loadError && (
                     <div className="alert alert-warning" role="alert">
