@@ -29,8 +29,10 @@
   max-width: 1300px;
   margin: auto;
   display: grid;
-  grid-template-columns: 205px minmax(0, 1fr) 282px;
-  gap: 28px;
+  --rail-width: 282px;
+  --column-gap: 28px;
+  grid-template-columns: 205px minmax(0, 1fr) var(--rail-width);
+  gap: var(--column-gap);
   padding: 0 25px;
 }
 .page,
@@ -146,6 +148,13 @@
 .topbar {
   height: 84px;
   gap: 20px;
+}
+@media (width > 1120px) {
+  .topbar {
+    width: calc(100% + var(--column-gap) + var(--rail-width));
+    position: relative;
+    z-index: 1;
+  }
 }
 .topbar a {
   color: inherit;
