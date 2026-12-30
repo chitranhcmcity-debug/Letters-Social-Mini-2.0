@@ -1,5 +1,6 @@
 ﻿import { useState, useRef, useEffect } from "react";
 import { topics } from "../data/posts";
+import { LocationPicker } from "./PostLocation";
 
 const MAX_CONTENT_LENGTH = 250;
 
@@ -27,6 +28,9 @@ export default function CreatePostForm({ name, onAddPost, post, onCancel }) {
   const [author, setAuthor] = useState(post?.author || name);
   const [topic, setTopic] = useState(post?.topic || "React");
   const [content, setContent] = useState(post?.content || "");
+  const [point, setPoint] = useState(post?.location?.point ?? null);
+  const [label, setLabel] = useState(post?.location?.label ?? "");
+  const [locating, setLocating] = useState(false);
   const [errors, setErrors] = useState({});
 
   const fileRef = useRef(null);
@@ -64,11 +68,12 @@ export default function CreatePostForm({ name, onAddPost, post, onCancel }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (pending.current || reading) return;
+    if (pending.current || reading || locating) return;
     const validationErrors = validateForm(cleanAuthor, cleanContent);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
     const data = { author: cleanAuthor, topic, content: cleanContent, image };
+    data.location = point ? { point, label: sanitizeText(label) } : null;
     if (post) return onAddPost(data);
     const controller = new AbortController();
     pending.current = controller;
@@ -199,6 +204,7 @@ export default function CreatePostForm({ name, onAddPost, post, onCancel }) {
             <img src={image} className="post-image mt-2" alt="Xem trước" />
           )}
         </div>}
+        <LocationPicker {...{ point, setPoint, label, setLabel, locating, setLocating, sending }} />
         {post && (
           <button
             type="button"
@@ -211,7 +217,7 @@ export default function CreatePostForm({ name, onAddPost, post, onCancel }) {
         {!post && (
           <small className="d-block mt-3">
             Tên tác giả, chủ đề và nội dung sẽ được gửi đến API thử nghiệm
-            JSONPlaceholder. Ảnh chỉ lưu trên thiết bị.
+            JSONPlaceholder. Ảnh và ghim vị trí được lưu trên thiết bị.
           </small>
         )}
         {sendError && (
@@ -221,7 +227,7 @@ export default function CreatePostForm({ name, onAddPost, post, onCancel }) {
           </p>
         )}
         <button
-          disabled={disabled || reading || sending}
+          disabled={disabled || reading || sending || locating}
           className="btn btn-primary mt-3"
         >
           {sending ? (

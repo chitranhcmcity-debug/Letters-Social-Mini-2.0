@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Comments from "./Comments";
 import { Clip } from "./Shorts";
 import CreatePostForm from "./CreatePostForm";
+import { PostLocation } from "./PostLocation";
 
 const reactions = ["Thích", "❤️ Yêu thích", "😆 Haha", "😮 Wow", "😢 Buồn"];
 function reactionIcon(reaction) {
@@ -222,6 +223,7 @@ export default function PostCard({
         />
       ) : (
         <>
+          {post.location?.point && <PostLocation location={post.location} />}
           <p className="post-content">
             {content.split(/(#[\p{L}\p{M}\d_]+)/gu).map((part, i) =>
               part.startsWith("#") && part.length > 1 ? (

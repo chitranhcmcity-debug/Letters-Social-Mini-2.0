@@ -1,14 +1,13 @@
 ﻿import { useRef, useState } from "react";
 
+import CampusMap from './CampusMap';
+
 const developer = "chitranhcmcity-debug";
 const github = `https://github.com/${developer}`;
 const place = "Trường Cao đẳng Công nghệ Thông tin TP.HCM (ITC)";
 const address = "12 Trịnh Đình Thảo, phường Tân Phú, TP.HCM";
 const query = encodeURIComponent(`${place}, ${address}`);
-const mapsKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim();
-const mapUrl = mapsKey
-  ? `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(mapsKey)}&q=${query}&language=vi`
-  : `https://maps.google.com/maps?q=${query}&hl=vi&output=embed`;
+
 
 export default function Footer({ prefix }) {
   const feedbackRef = useRef(null);
@@ -59,15 +58,7 @@ export default function Footer({ prefix }) {
             <i className="bi bi-sign-turn-right me-1" aria-hidden="true" /> Chỉ đường
           </a>
         </div>
-        <iframe
-          className="w-100 d-block border-0 rounded-3"
-          title={`Bản đồ Google Maps – ${place}`}
-          src={mapUrl}
-          height="280"
-          loading="lazy"
-          referrerPolicy="strict-origin-when-cross-origin"
-          allowFullScreen
-        />
+        <CampusMap place={place} query={query} />
       </section>
       <div className="panel py-3">
         <div className="fw-semibold mb-2">

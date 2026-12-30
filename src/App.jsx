@@ -157,6 +157,7 @@ function SocialPage({ user, onLogout }) {
     const newPost = {
       ...saved,
       image: data.image,
+      location: data.location,
       // API mô phỏng có thể trả cùng serverId cho nhiều lần POST.
       id: Date.now(),
       mine: true,
