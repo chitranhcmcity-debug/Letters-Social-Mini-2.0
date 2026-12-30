@@ -11,7 +11,7 @@
   return (
     <header className="topbar">
       <div className="mobile-brand">
-        <a href="#home">Letters</a>
+        <a href="#home">C-Letters</a>
         {onCreate && <button onClick={onCreate} aria-label="Tạo bài viết"><i className="bi bi-plus-square" /></button>}
         {searchable && <button aria-label="Tìm kiếm" onClick={e => {
           e.currentTarget.closest("header").querySelector("input").focus();
