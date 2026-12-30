@@ -3,6 +3,7 @@ import Comments from "./Comments";
 import { Clip } from "./Shorts";
 import CreatePostForm from "./CreatePostForm";
 import { PostLocation } from "./PostLocation";
+import TetSprig from "./TetSprig";
 
 const reactions = ["Thích", "❤️ Yêu thích", "😆 Haha", "😮 Wow", "😢 Buồn"];
 function reactionIcon(reaction) {
@@ -180,6 +181,7 @@ export default function PostCard({
             {post.edited && " · Đã chỉnh sửa"} {post.pinned && " · Đã ghim"}
           </small>
         </div>
+        <TetSprig />
         {post.mine && (
           <button
             aria-label="Tùy chọn bài viết"
@@ -322,7 +324,9 @@ export default function PostCard({
                     if (index === paths.length - 1) setBurst(null);
                   }}
                 >
-                  {burst.icon}
+                  {burst.icon === "❤️" && index % 3 !== 0
+                    ? (index % 3 === 1 ? "🌼" : "✨")
+                    : burst.icon}
                 </span>
               ))}
             {(!post.reaction || post.reaction === "Thích") && (
