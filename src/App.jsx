@@ -283,16 +283,20 @@ function SocialPage({ user, onLogout }) {
             </p>
           )}
           {page === "home" && (
-            <section className="quick-write">
+            <section className="quick-write" aria-label="Tạo bài viết">
               <a href="#profile"><img className="avatar" src={import.meta.env.BASE_URL + "images/profile.svg"} alt={user.name} /></a>
               <button aria-expanded={showForm} onClick={() => setShowForm(!showForm)}>
                 {showForm ? "Đóng biểu mẫu" : "Bạn đang nghĩ gì?"}
               </button>
-              <button aria-label="Thêm ảnh" onClick={() => {
+              <div className="quick-media">
+              <button aria-label="Thêm ảnh" title="Thêm ảnh" onClick={() => {
                 flushSync(() => setShowForm(true));
                 document.querySelector(".page > .composer input[type=file]")?.click();
-              }}><i className="bi bi-image-fill" /></button>
-              <button aria-label="Tạo video ngắn" onClick={() => setShowShort(true)}><i className="bi bi-camera-reels-fill" /></button>
+              }}><i className="bi bi-image" aria-hidden="true" /><span>Ảnh</span></button>
+              <button aria-label="Tạo video ngắn" title="Tạo video ngắn" onClick={() => setShowShort(true)}>
+                <i className="bi bi-camera-video" aria-hidden="true" /><span>Video</span>
+              </button>
+              </div>
             </section>
           )}
           {showShort && <ShortComposer onPublish={publishShort} onClose={() => setShowShort(false)} />}
