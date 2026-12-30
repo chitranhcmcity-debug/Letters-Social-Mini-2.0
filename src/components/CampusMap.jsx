@@ -1,13 +1,13 @@
 ﻿import { useEffect, useRef, useState } from "react";
 
-const token = import.meta.env.VITE_MAPBOX_TOKEN?.trim();
-// ITC, 12 Trịnh Đình Thảo. Mapbox uses longitude first.
-const campus = [106.6344994, 10.7750496];
+import { token, campus } from "../services/address";
+import Directions from "./Directions";
 
-export default function CampusMap({ place, query, point, onPick }) {
+export default function CampusMap({ place, point, onPick }) {
   const container = useRef(null);
   const active = useRef(null);
   const latest = useRef(point);
+  const [ready, setReady] = useState(null);
   const [fallback, setFallback] = useState(!token?.startsWith("pk."));
 
   useEffect(() => {
@@ -47,7 +47,10 @@ export default function CampusMap({ place, query, point, onPick }) {
         map.on("error", ({ error }) => {
           if ([401, 403].includes(error?.status)) fail();
         });
-        map.once("load", () => clearTimeout(timer));
+        map.once("load", () => {
+          clearTimeout(timer);
+          if (!disposed) setReady({ map, gl });
+        });
         map.addControl(new gl.NavigationControl());
         map.addControl(new gl.FullscreenControl());
         const marker = new gl.Marker({ color: "#b51c29" });
@@ -78,12 +81,18 @@ export default function CampusMap({ place, query, point, onPick }) {
     };
   }, [fallback, place, onPick]);
 
-  if (fallback && onPick) return <small role="status">Không tải được Mapbox. Bạn vẫn có thể dùng vị trí hiện tại.</small>;
   if (fallback) return (
-    <iframe className="w-100 d-block border-0 rounded-3" height="280"
-      title={"Bản đồ – " + place} loading="lazy" allowFullScreen
-      src={"https://maps.google.com/maps?hl=vi&output=embed&q=" + query} />
+    <div role="alert" className="small py-2">
+      Không tải được Mapbox. {onPick && "Bạn vẫn có thể dùng GPS."}
+      {token?.startsWith("pk.") && <button type="button" className="btn btn-sm btn-outline-primary ms-2"
+        onClick={() => { setReady(null); setFallback(false); }}>Thử lại</button>}
+    </div>
   );
-  return <div ref={container} className="rounded-3 bg-light"
-    style={{ height: 280, colorScheme: "light", color: "#222" }} aria-label={"Bản đồ – " + place} />;
+  return (
+    <>
+      {!onPick && ready && <Directions engine={ready} destination={point ?? campus} />}
+      <div ref={container} className="rounded-3 bg-light"
+        style={{ height: 300, colorScheme: "light", color: "#222" }} aria-label={"Bản đồ – " + place} />
+    </>
+  );
 }

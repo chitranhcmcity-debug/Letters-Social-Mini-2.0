@@ -1,30 +1,25 @@
-﻿const cache = new Map();
+﻿export const token = import.meta.env.VITE_MAPBOX_TOKEN?.trim();
+export const campus = [106.6344994, 10.7750496];
 
-export function formatAddress(p) {
-  if (!p) return "";
-  if (p.osm_type === "W" && p.osm_id === 773650297) {
-    return "ITC · 12 Trịnh Đình Thảo, phường Tân Phú, TP.HCM";
-  }
-  const street = [p.housenumber, p.street].filter(Boolean).join(" ");
-  const parts = [street || p.name, p.district || p.locality, p.city, p.state];
-  return [...new Set(parts.filter(Boolean))].join(", ");
+export async function mapboxRequest(path, params, signal) {
+  if (!token?.startsWith("pk.")) throw new Error("Thiếu cấu hình Mapbox.");
+  const query = new URLSearchParams({ ...params, language: "vi", access_token: token });
+  const response = await fetch("https://api.mapbox.com/" + path + "?" + query, { signal });
+  if (!response.ok) throw new Error("Mapbox không phản hồi.");
+  return response.json();
 }
 
-export function lookupAddress(lng, lat) {
-  const key = new URLSearchParams({ lon: lng.toFixed(5), lat: lat.toFixed(5), limit: 1 }).toString();
-  if (!cache.has(key)) {
-    const result = fetch("https://photon.komoot.io/reverse?" + key, {
-      signal: AbortSignal.timeout(12000),
-      referrerPolicy: "no-referrer",
-    }).then(async response => {
-      if (!response.ok) return "";
-      const data = await response.json();
-      return formatAddress(data.features?.[0]?.properties);
-    }).catch(() => "").then(address => {
-      if (!address) cache.delete(key);
-      return address;
-    });
-    cache.set(key, result);
+export async function lookupAddress(lng, lat) {
+  // ITC campus and the adjacent teaching building.
+  if (Math.hypot((lng - campus[0]) * 109000, (lat - campus[1]) * 111000) < 45) {
+    return "ITC · 12 Trịnh Đình Thảo, phường Tân Phú, TP.HCM";
   }
-  return cache.get(key);
+  try {
+    const data = await mapboxRequest("search/geocode/v6/reverse", {
+      longitude: lng, latitude: lat,
+    }, AbortSignal.timeout(12000));
+    return data.features?.[0]?.properties?.full_address || "";
+  } catch {
+    return "";
+  }
 }

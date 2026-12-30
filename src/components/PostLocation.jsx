@@ -22,11 +22,6 @@ function useAddress(point) {
   return result?.lng === lng && result.lat === lat ? result.address : "Đang tìm địa chỉ…";
 }
 
-function Attribution() {
-  return <small className="d-block"><a href="https://www.openstreetmap.org/copyright" target="_blank"
-    rel="noopener noreferrer">© OpenStreetMap</a> · Photon</small>;
-}
-
 function coordinates([lng, lat]) {
   return lat.toFixed(5) + ", " + lng.toFixed(5);
 }
@@ -87,7 +82,7 @@ export function LocationPicker({ point, setPoint, label, setLabel, locating, set
         </>}
       </div>
       {open && <div className="mt-2 d-grid gap-2">
-        <small>Chạm vào bản đồ để ghim. Tọa độ ghim được gửi đến Photon để tìm địa chỉ gần nhất.</small>
+        <small>Chạm vào bản đồ để ghim. Tọa độ ghim được gửi đến Mapbox để tìm địa chỉ gần nhất.</small>
         <button type="button" className="btn btn-sm btn-outline-secondary"
           onClick={locating ? cancel : locate}>
           <i className="bi bi-crosshair me-1" aria-hidden="true" />
@@ -99,7 +94,7 @@ export function LocationPicker({ point, setPoint, label, setLabel, locating, set
           <CampusMap place="Chọn vị trí bài viết" point={point} onPick={pick} />
         </div>
         {point && <>
-          <small role="status">{coordinates(point)} <Attribution /></small>
+          <small role="status">{coordinates(point)}</small>
           <input className="form-control" aria-label="Tên địa điểm" maxLength={80}
             placeholder="Tên địa điểm (không bắt buộc)" value={label}
             onChange={event => setLabel(event.target.value)} />
@@ -124,11 +119,9 @@ export function PostLocation({ location: { point, label } }) {
         <span className={open ? "text-break text-start" : "text-truncate"}>{title}</span>
         <span className="text-nowrap">· {open ? "Ẩn bản đồ" : "Xem bản đồ"}</span>
       </button>
-      {address && <div style={{ fontSize: "12px" }}><Attribution /></div>}
+
       {open && <div className="mt-2">
-        <CampusMap point={point} place={title} query={encodeURIComponent(coords)} />
-        <a href={"https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(coords)}
-          target="_blank" rel="noopener noreferrer">Chỉ đường · {coords}</a>
+        <CampusMap point={point} place={label || coords} />
       </div>}
     </div>
   );

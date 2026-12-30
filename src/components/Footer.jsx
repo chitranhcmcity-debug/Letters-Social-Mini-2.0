@@ -6,7 +6,7 @@ const developer = "chitranhcmcity-debug";
 const github = `https://github.com/${developer}`;
 const place = "Trường Cao đẳng Công nghệ Thông tin TP.HCM (ITC)";
 const address = "12 Trịnh Đình Thảo, phường Tân Phú, TP.HCM";
-const query = encodeURIComponent(`${place}, ${address}`);
+
 
 
 export default function Footer({ prefix }) {
@@ -53,12 +53,9 @@ export default function Footer({ prefix }) {
             {place}
             <span className="d-block fw-normal ms-3">{address}</span>
           </span>
-          <a className="btn btn-sm btn-outline-primary" target="_blank" rel="noopener noreferrer"
-            href={`https://www.google.com/maps/dir/?api=1&destination=${query}`}>
-            <i className="bi bi-sign-turn-right me-1" aria-hidden="true" /> Chỉ đường
-          </a>
+
         </div>
-        <CampusMap place={place} query={query} />
+        <CampusMap place={place} />
       </section>
       <div className="panel py-3">
         <div className="fw-semibold mb-2">
