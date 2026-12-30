@@ -1,4 +1,8 @@
 ﻿import { useRef, useState } from "react";
+
+const developer = "chitranhcmcity-debug";
+const github = `https://github.com/${developer}`;
+
 export default function Footer({ prefix }) {
   const feedbackRef = useRef(null);
   const [notice, setNotice] = useState("");
@@ -36,7 +40,23 @@ export default function Footer({ prefix }) {
       <p role="status" className="mt-2 text-break">
         {notice}
       </p>
-      © 2026 | Letters Social Mini
+      <div className="panel py-3">
+        <div className="fw-semibold mb-2">
+          Phát triển bởi{" "}
+          <a href={github} target="_blank" rel="noopener noreferrer">
+            <i className="bi bi-github" aria-hidden="true" /> @{developer}
+          </a>
+        </div>
+        <nav className="d-flex flex-wrap justify-content-center gap-2 mb-3" aria-label="Liên kết GitHub">
+          <a className="btn btn-sm btn-outline-primary" href={github + "/Letters-Social-Mini-2.0"} target="_blank" rel="noopener noreferrer">
+            <i className="bi bi-code-slash me-1" aria-hidden="true" /> Mã nguồn
+          </a>
+          <a className="btn btn-sm btn-outline-primary" href={github + "?tab=repositories"} target="_blank" rel="noopener noreferrer">
+            <i className="bi bi-folder2-open me-1" aria-hidden="true" /> Các dự án khác
+          </a>
+        </nav>
+        © 2026 Letters Social Mini
+      </div>
     </footer>
   );
 }
