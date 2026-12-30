@@ -907,26 +907,26 @@ html:has(.topbar) {
 }
 .site .topbar button.logout {
   color: #c51d30;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  white-space: nowrap;
-  min-height: 40px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  margin-left: -6px;
+  border-radius: 50%;
 }
-.site .topbar button.logout:hover {
+.topbar .logout i {
+  font-size: 18px;
+  line-height: 1;
+}
+.site .topbar button.logout:is(:hover, :focus-visible) {
+  background: var(--soft);
   color: #991526;
 }
 .site[data-bs-theme="dark"] .topbar button.logout {
   color: #ff858d;
 }
-.site[data-bs-theme="dark"] .topbar button.logout:hover {
+.site[data-bs-theme="dark"] .topbar button.logout:is(:hover, :focus-visible) {
   color: #ffabb1;
-}
-@media (max-width: 1280px) {
-  .logout span {
-    display: none;
-  }
 }
 @media (max-width: 650px) {
   .topbar strong {

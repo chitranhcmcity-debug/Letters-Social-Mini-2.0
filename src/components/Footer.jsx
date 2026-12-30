@@ -1,14 +1,9 @@
 ﻿import { useRef, useState } from "react";
 
-import CampusMap from './CampusMap';
+import AddressBook from "./AddressBook";
 
 const developer = "chitranhcmcity-debug";
 const github = `https://github.com/${developer}`;
-const place = "Trường Cao đẳng Công nghệ Thông tin TP.HCM (ITC)";
-const address = "12 Trịnh Đình Thảo, phường Tân Phú, TP.HCM";
-
-
-
 export default function Footer({ prefix }) {
   const feedbackRef = useRef(null);
   const [notice, setNotice] = useState("");
@@ -46,17 +41,7 @@ export default function Footer({ prefix }) {
       <p role="status" className="mt-2 text-break">
         {notice}
       </p>
-      <section className="panel py-3 mb-3 text-start" aria-label="Bản đồ">
-        <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-          <span className="fw-semibold">
-            <i className="bi bi-geo-alt-fill me-1 text-danger" aria-hidden="true" />
-            {place}
-            <span className="d-block fw-normal ms-3">{address}</span>
-          </span>
-
-        </div>
-        <CampusMap place={place} />
-      </section>
+      <AddressBook key={prefix} storageKey={prefix + "places"} />
       <div className="panel py-3">
         <div className="fw-semibold mb-2">
           Phát triển bởi{" "}

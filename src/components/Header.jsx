@@ -57,7 +57,6 @@
         title="Đăng xuất"
       >
         <i className="bi bi-box-arrow-right" aria-hidden="true" />
-        <span>Đăng xuất</span>
       </button>
     </header>
   );
