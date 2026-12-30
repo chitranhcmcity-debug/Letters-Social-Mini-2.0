@@ -1,5 +1,8 @@
-﻿import { useEffect } from "react";
+﻿import { useEffect, useState } from "react";
 import PostCard from "./PostCard";
+
+const PAGE_SIZE = 10;
+
 export default function NewsFeed({
   name,
   posts,
@@ -11,6 +14,7 @@ export default function NewsFeed({
   onDelete,
   onTag,
 }) {
+  const [limit, setLimit] = useState(PAGE_SIZE);
   useEffect(() => {
     console.log("NewsFeed: effect setup");
     return () => console.log("NewsFeed: effect cleanup");
@@ -27,7 +31,7 @@ export default function NewsFeed({
   }
   return (
     <section>
-      {posts.map((post) => (
+      {posts.slice(0, limit).map((post) => (
         <PostCard
           name={name}
           key={post.id}
@@ -39,6 +43,18 @@ export default function NewsFeed({
           onTag={onTag}
         />
       ))}
+      {limit < posts.length && (
+        <div className="text-center my-3">
+          <button
+            type="button"
+            className="btn btn-primary rounded-pill px-4"
+            onClick={() => setLimit((current) => current + PAGE_SIZE)}
+          >
+            Xem thêm {Math.min(PAGE_SIZE, posts.length - limit)} bài viết
+            <i className="bi bi-chevron-down ms-2" aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </section>
   );
 }

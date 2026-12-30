@@ -510,6 +510,7 @@ function SocialPage({ user, onLogout }) {
                   )}
                   {(!loading || filteredPosts.length > 0) && (
                     <NewsFeed
+                      key={JSON.stringify([page, keyword, selectedTopic, likedOnly])}
                       reasons={suggestions?.reasons}
                       name={user.name}
                       posts={filteredPosts}
