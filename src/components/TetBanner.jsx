@@ -1,5 +1,8 @@
-﻿export default function TetBanner({ login = false }) {
+﻿import { TetScrolls } from "./TetGarden";
+
+export default function TetBanner({ login = false }) {
   return (
+    <>
     <div className="tet-banner">
       <svg viewBox="0 0 130 110" aria-hidden="true">
         <defs>
@@ -40,5 +43,7 @@
         <use href="#mai" transform="translate(91 87) scale(.86)" />
       </svg>
     </div>
+    <TetScrolls />
+    </>
   );
 }
