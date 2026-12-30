@@ -48,8 +48,12 @@ export default function Footer({ prefix }) {
           </a>
         </div>
         <nav className="d-flex flex-wrap justify-content-center gap-2 mb-3" aria-label="Liên kết GitHub">
-          <a className="btn btn-sm btn-outline-primary" href={github + "/Letters-Social-Mini-2.0"} target="_blank" rel="noopener noreferrer">
-            <i className="bi bi-code-slash me-1" aria-hidden="true" /> Mã nguồn
+          <a
+            className="btn btn-sm btn-outline-primary"
+            href={github + "/Letters-Social-Mini-2.0/archive/refs/heads/main.zip"}
+            download
+          >
+            <i className="bi bi-download me-1" aria-hidden="true" /> Tải mã nguồn (.zip)
           </a>
           <a className="btn btn-sm btn-outline-primary" href={github + "?tab=repositories"} target="_blank" rel="noopener noreferrer">
             <i className="bi bi-folder2-open me-1" aria-hidden="true" /> Các dự án khác

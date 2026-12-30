@@ -1,0 +1,83 @@
+﻿.site {
+  --ground: #fff6e7;
+  --skyline: #ffdad1;
+  --sunset: #ffe8aa;
+  --haze: #fff3df;
+  --ink: #422125;
+  --muted: #775450;
+  --accent: #ae1726;
+  --line: #efd2b6;
+  --soft: #fff0e5;
+  --shadow: 0 5px 18px #812c1812;
+  --lacquer: linear-gradient(115deg, #991329, #d42b20);
+}
+.site[data-bs-theme="dark"] {
+  --ground: #1f1317;
+  --skyline: #501a23;
+  --sunset: #472813;
+  --haze: #2c191d;
+  --paper: #321f24;
+  --ink: #fff3de;
+  --muted: #dec2b4;
+  --accent: #ffbd74;
+  --line: #68433b;
+  --soft: #512b2a;
+}
+.site .brand, .site .topbar .mobile-brand a,
+.site[data-bs-theme="dark"] .topbar .mobile-brand a {
+  color: var(--accent);
+}
+.site .btn-primary, .site .sidebar nav a[aria-current],
+.site .tools .like-button[aria-pressed="true"] {
+  background: var(--lacquer);
+  border-color: #ac1c23;
+  color: white;
+  box-shadow: 0 3px 10px #971c1c20;
+}
+.site .sidebar nav a[aria-current] i { color: #ffe29a; }
+.site .btn-primary:hover { filter: brightness(.9); }
+.site .btn-outline-primary {
+  --bs-btn-color: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-bg: #ae1726;
+  --bs-btn-hover-border-color: #ae1726;
+}
+.site .hero.cover {
+  background: linear-gradient(105deg, #730c1eed, #b7371880),
+    url("/images/post1.jpg") center / cover;
+}
+.tet-banner {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 100px;
+  text-align: center;
+  color: #fff3cb;
+  background: repeating-radial-gradient(circle at 50% 175%, transparent 0 15px, #ffdf8014 16px 17px),
+    linear-gradient(110deg, #8c0a20, #ce231d 50%, #970f1f);
+  border-block: 2px solid #efbe63;
+}
+.page .tet-banner { border-radius: 18px; margin-bottom: 14px; }
+.tet-banner svg { width: 100%; max-width: 130px; align-self: start; }
+.tet-banner svg:last-child { justify-self: end; }
+.tet-banner small {
+  color: #ffdc82;
+  font-size: 11px;
+  letter-spacing: .14em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.tet-banner strong, .tet-banner h1 {
+  display: block;
+  margin: 4px 0 0;
+  font: bold clamp(20px, 3vw, 34px)/1.25 Georgia, serif;
+}
+.login-card .tet-banner h1 { font-size: clamp(19px, 5vw, 26px); }
+@media (max-width: 850px) {
+  .site .shell { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 600px) {
+  .page .tet-banner { margin: 0; border-radius: 0; }
+  .tet-banner { min-height: 76px; }
+  .tet-banner small { font-size: 10px; letter-spacing: .08em; }
+}

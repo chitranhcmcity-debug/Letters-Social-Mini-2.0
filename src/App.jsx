@@ -10,7 +10,7 @@ import { localizeSample } from "./data/samplePosts";
 import { recommend } from "./services/recommendations";
 import { getPosts, sendPost } from "./services/postService";
 import { findUser } from "./accounts";
-import WinterTeam from "./components/WinterTeam";
+import TetBanner from "./components/TetBanner";
 import Login from "./components/Login";
 import { ShortComposer, StoryStrip } from "./components/Shorts";
 import { clipFile } from "./services/clips";
@@ -274,6 +274,7 @@ function SocialPage({ user, onLogout }) {
             dark={dark}
             onTheme={() => setDark(!dark)}
           />
+          {page === "home" && !keyword && <TetBanner />}
           {storageError && (
             <p className="alert alert-warning" role="alert">
               Không thể lưu thay đổi. Hãy giảm dung lượng ảnh trước khi tải lại
@@ -563,11 +564,6 @@ function SocialPage({ user, onLogout }) {
             ))}
           </section>
         </aside>
-      </div>
-      <div className="winter-landscape" aria-hidden="true">
-        <div className="winter-trail">
-          <WinterTeam />
-        </div>
       </div>
     </div>
   );

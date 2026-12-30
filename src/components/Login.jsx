@@ -1,5 +1,6 @@
 ﻿import { useState } from "react";
 import { register, verifyLogin } from "../accounts";
+import TetBanner from "./TetBanner";
 
 export default function Login({ onLogin }) {
   const [signUp, setSignUp] = useState(false);
@@ -64,17 +65,7 @@ export default function Login({ onLogin }) {
   return (
     <main className="site login-page">
       <section className="login-card">
-        <div className="hero">
-          <img
-            className="avatar"
-            src={import.meta.env.BASE_URL + "images/letters-logo.svg"}
-            alt=""
-          />
-          <div>
-            <small>LỚP ỨNG DỤNG WEB</small>
-            <h1>Letters Social Mini</h1>
-          </div>
-        </div>
+        <TetBanner login />
         <form onSubmit={handleSubmit} onChange={() => setError("")}>
           <h2>{signUp ? "Tạo tài khoản" : "Đăng nhập"}</h2>
           <fieldset disabled={busy}>
