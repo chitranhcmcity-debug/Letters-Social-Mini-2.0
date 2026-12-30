@@ -18,10 +18,11 @@
   --accent: #3252d5;
   --soft: #edf1ff;
   min-height: 100vh;
-  background:
+  --site-background:
     radial-gradient(ellipse at top left, var(--skyline), transparent 60%),
     radial-gradient(ellipse at top right, var(--sunset), transparent 60%),
     linear-gradient(145deg, var(--haze), var(--ground));
+  background: var(--site-background);
   background-attachment: fixed;
   color: var(--ink);
   font:
@@ -181,14 +182,25 @@
   font-size: 12px;
 }
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 9;
+  background: var(--paper);
   height: 84px;
   gap: 20px;
+}
+@media (width > 850px) {
+  .topbar {
+    background: var(--site-background);
+    background-attachment: fixed;
+  }
+}
+html:has(.topbar) {
+  scroll-padding-top: 92px;
 }
 @media (width > 1120px) {
   .topbar {
     width: calc(100% + var(--column-gap) + var(--rail-width));
-    position: relative;
-    z-index: 1;
   }
 }
 .topbar a {

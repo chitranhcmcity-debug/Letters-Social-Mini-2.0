@@ -115,13 +115,16 @@ export function PostLocation({ location: { point, label } }) {
   const coords = coordinates(point);
   const title = [label, address].filter(Boolean).join(' · ') || coords;
   return (
-    <div className="my-2">
-      <button type="button" className="link text-break" aria-expanded={open}
+    <div className="my-1">
+      <button type="button" className="link d-flex align-items-center gap-1 mw-100"
+        style={{ fontSize: "13px", minHeight: 28, fontWeight: 500 }}
+        title={title} aria-expanded={open}
         onClick={() => setOpen(!open)}>
-        <i className="bi bi-geo-alt-fill text-danger me-1" aria-hidden="true" />
-        {title} · {open ? "Ẩn bản đồ" : "Xem bản đồ"}
+        <i className="bi bi-geo-alt-fill text-danger" aria-hidden="true" />
+        <span className={open ? "text-break text-start" : "text-truncate"}>{title}</span>
+        <span className="text-nowrap">· {open ? "Ẩn bản đồ" : "Xem bản đồ"}</span>
       </button>
-      {address && <Attribution />}
+      {address && <div style={{ fontSize: "12px" }}><Attribution /></div>}
       {open && <div className="mt-2">
         <CampusMap point={point} place={title} query={encodeURIComponent(coords)} />
         <a href={"https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(coords)}
