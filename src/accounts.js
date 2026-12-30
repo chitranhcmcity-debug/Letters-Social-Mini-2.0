@@ -1,5 +1,6 @@
 ﻿// Bản thực hành chỉ lưu tài khoản trên trình duyệt hiện tại.
 const demo = { username: "minhchi", name: "Trần Văn Minh Chí" };
+export const demoUsername = demo.username;
 
 export function findUser(username) {
   if (!username) return null;

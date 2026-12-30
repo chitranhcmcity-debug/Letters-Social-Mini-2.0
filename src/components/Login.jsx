@@ -1,5 +1,5 @@
 ﻿import { useState } from "react";
-import { register, verifyLogin } from "../accounts";
+import { demoUsername, register, verifyLogin } from "../accounts";
 import TetBanner from "./TetBanner";
 
 export default function Login({ onLogin }) {
@@ -146,6 +146,16 @@ export default function Login({ onLogin }) {
             <button className="btn btn-primary w-100 mt-4" type="submit">
               {busy ? "Đang xử lý…" : signUp ? "Đăng ký" : "Đăng nhập"}
             </button>
+            {!signUp && (
+              <button
+                type="button"
+                className="btn btn-outline-primary w-100 mt-2"
+                onClick={() => onLogin(demoUsername)}
+              >
+                <i className="bi bi-lightning-charge-fill me-1" aria-hidden="true" />
+                Đăng nhập nhanh (tài khoản mẫu)
+              </button>
+            )}
             <div className="text-center mt-3">
               {signUp ? "Đã có tài khoản?" : "Chưa có tài khoản?"}{" "}
               <button type="button" className="link" onClick={switchMode}>
@@ -156,7 +166,7 @@ export default function Login({ onLogin }) {
           <div className="demo-info">
             {!signUp && (
               <>
-                Tài khoản mẫu <strong>minhchi</strong> · Mật khẩu{" "}
+                Tài khoản mẫu <strong>{demoUsername}</strong> · Mật khẩu{" "}
                 <strong>demo123</strong>
               </>
             )}
